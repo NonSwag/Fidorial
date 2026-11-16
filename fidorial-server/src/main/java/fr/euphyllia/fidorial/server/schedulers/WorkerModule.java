@@ -14,7 +14,7 @@ public final class WorkerModule implements ServerModule {
 
     /**
      * Overrides {@code threading.region-section-shift}, so that the scenario tests can run with
-     * regions of a single chunk ({@code ./gradlew testScenarios -PregionSectionShift=0}): every chunk
+     * regions of a single chunk ({@code REGION_SECTION_SHIFT=0 jpm run test-scenarios}): every chunk
      * border is then the border of a region, where the work handed over between threads goes wrong
      * if it does.
      */
