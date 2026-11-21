@@ -1,0 +1,8 @@
+{
+  "resources": [
+    { "glob": "languages/*.json" },
+    { "glob": "codeofconduct/*.txt" },
+    { "glob": "fidorial.properties" },
+    { "glob": "META-INF/fidorial/api-packages.list" }
+  ]
+}
