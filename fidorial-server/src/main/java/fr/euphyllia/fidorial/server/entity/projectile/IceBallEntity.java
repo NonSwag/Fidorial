@@ -44,7 +44,9 @@ public final class IceBallEntity extends AbstractEntity {
     private static final int MAX_LIFETIME_TICKS = 200;
 
 
-    /** Entity event of a thrown item breaking: the client plays the break particles. */
+    /**
+     * Entity event of a thrown item breaking: the client plays the break particles.
+     */
     private static final byte ENTITY_EVENT_BREAK = 3;
 
     private final @Nullable AbstractLivingEntity owner;

@@ -30,7 +30,6 @@ public final class PrismarineItemReportParser {
      *
      * @param itemsJson path to Prismarine's {@code items.json}
      * @return item definitions keyed by plain item name, in report order
-     *
      * @throws IOException if the file cannot be read or isn't the expected array shape
      */
     public Map<String, PrismarineItemDefinition> parse(final Path itemsJson) throws IOException {

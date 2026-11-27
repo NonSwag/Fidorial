@@ -57,7 +57,7 @@ public final class FarmingEvents {
      * @param grown      the state the plant chose
      * @param fertilized {@code true} if a fertilizer causes the growth
      * @return the state to write: {@code grown} unless a listener changed it, {@code null} if a
-     *         listener cancelled the growth
+     * listener cancelled the growth
      */
     public static @Nullable BlockData grow(final World world, final BlockPosition position, final BlockData block,
                                            final BlockPosition target, final BlockData grown, final boolean fertilized) {
@@ -95,7 +95,7 @@ public final class FarmingEvents {
      * @param tool     the hoe
      * @param tilled   the state the soil is about to turn into
      * @return the state to write: {@code tilled} unless a listener changed it, {@code null} if a
-     *         listener cancelled the tilling
+     * listener cancelled the tilling
      */
     public static @Nullable BlockData till(final World world, final BlockPosition position, final BlockData block,
                                            final Player player, final ItemStack tool, final BlockData tilled) {
@@ -130,7 +130,7 @@ public final class FarmingEvents {
      * @param block    the state of the soil, still tilled
      * @param reverted the state the soil is about to turn into
      * @return the state to write: {@code reverted} unless a listener changed it, {@code null} if a
-     *         listener cancelled the event
+     * listener cancelled the event
      */
     public static @Nullable BlockData revert(final World world, final BlockPosition position, final BlockData block,
                                              final BlockData reverted) {
@@ -152,7 +152,7 @@ public final class FarmingEvents {
      * @param entity       the entity that landed on the soil
      * @param fallDistance how far it fell, in blocks
      * @return the state to write: {@code reverted} unless a listener changed it, {@code null} if a
-     *         listener cancelled the event
+     * listener cancelled the event
      */
     public static @Nullable BlockData trample(final World world, final BlockPosition position, final BlockData block,
                                               final BlockData reverted, final Entity entity, final double fallDistance) {
@@ -175,7 +175,7 @@ public final class FarmingEvents {
      * @param tool     what the block is harvested with
      * @param drops    what the behaviour of the block gives
      * @return the stacks to drop: {@code drops} unless a listener changed them, empty if a listener
-     *         cancelled the event
+     * cancelled the event
      */
     public static List<ItemStack> harvest(final World world, final BlockPosition position, final BlockData block,
                                           final @Nullable Player player, final ItemStack tool, final List<ItemStack> drops) {

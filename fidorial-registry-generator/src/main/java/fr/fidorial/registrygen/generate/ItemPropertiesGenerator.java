@@ -63,7 +63,6 @@ public final class ItemPropertiesGenerator {
      * @param registryDataPackage package the class is written into
      * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
      * @param outputDirectory     generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> items,

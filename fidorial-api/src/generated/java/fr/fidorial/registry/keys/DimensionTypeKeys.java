@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:dimension_type} registry.
@@ -34,10 +35,10 @@ public final class DimensionTypeKeys {
     public static final TypedKey<DimensionTypeDefinition> THE_NETHER = create("the_nether");
 
     private static final List<TypedKey<DimensionTypeDefinition>> VALUES = List.of(
-        OVERWORLD,
-        OVERWORLD_CAVES,
-        THE_END,
-        THE_NETHER
+            OVERWORLD,
+            OVERWORLD_CAVES,
+            THE_END,
+            THE_NETHER
     );
 
     private DimensionTypeKeys() {

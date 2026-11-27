@@ -34,7 +34,7 @@ public final class ItemComponentsReportParser {
      * @param report the per-item directory ({@code reports/minecraft/components/item}) or the
      *               legacy {@code reports/items.json}; nothing is read when it does not exist
      * @return the slot each equippable item is worn in ({@code head}, {@code chest}, {@code body}...),
-     *         keyed by plain item name and sorted
+     * keyed by plain item name and sorted
      * @throws IOException if a file cannot be read or isn't the expected shape
      */
     public Map<String, String> parseEquipmentSlots(final Path report) throws IOException {
@@ -52,7 +52,7 @@ public final class ItemComponentsReportParser {
      * @param report the per-item directory ({@code reports/minecraft/components/item}) or the
      *               legacy {@code reports/items.json}; nothing is read when it does not exist
      * @return the {@code minecraft:tool} component of every item that has one, keyed by plain item
-     *         name and sorted
+     * name and sorted
      * @throws IOException if a file cannot be read or isn't the expected shape
      */
     public Map<String, JsonObject> parseTools(final Path report) throws IOException {

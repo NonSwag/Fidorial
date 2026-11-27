@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.TrimMaterial;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:trim_material} registry.
@@ -69,17 +70,17 @@ public final class TrimMaterialKeys {
     public static final TypedKey<TrimMaterial> RESIN = create("resin");
 
     private static final List<TypedKey<TrimMaterial>> VALUES = List.of(
-        AMETHYST,
-        COPPER,
-        DIAMOND,
-        EMERALD,
-        GOLD,
-        IRON,
-        LAPIS,
-        NETHERITE,
-        QUARTZ,
-        REDSTONE,
-        RESIN
+            AMETHYST,
+            COPPER,
+            DIAMOND,
+            EMERALD,
+            GOLD,
+            IRON,
+            LAPIS,
+            NETHERITE,
+            QUARTZ,
+            REDSTONE,
+            RESIN
     );
 
     private TrimMaterialKeys() {

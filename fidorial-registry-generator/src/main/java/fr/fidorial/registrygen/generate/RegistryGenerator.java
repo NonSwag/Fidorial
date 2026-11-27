@@ -87,7 +87,7 @@ public final class RegistryGenerator {
      *
      * @param parser                      registry report parser
      * @param tagReportParser             vanilla tag file parser
-     * @param datapackRegistryDiscoverer      scanner that discovers datapack-driven registries missing from the report
+     * @param datapackRegistryDiscoverer  scanner that discovers datapack-driven registries missing from the report
      * @param dataGenerator               marker-interface generator
      * @param keysGenerator               typed registry-entry key generator
      * @param datasetGenerator            runtime registry dataset generator
@@ -379,7 +379,6 @@ public final class RegistryGenerator {
      * @param outputDirectory     generated Java source root
      * @param registryDataPackage package the generated class is written into
      * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
-     *
      * @throws IOException if parsing or source generation fails
      */
     public void generateItemProperties(final Path registriesJson,
@@ -431,7 +430,6 @@ public final class RegistryGenerator {
      * @param registryDataPackage        package the class is written into
      * @param blockTypeKeysPackage       package holding {@code BlockTypeKeys}
      * @param blockEntityTypeKeysPackage package holding {@code BlockEntityTypeKeys}
-     *
      * @throws IOException if a report cannot be read or the class cannot be written
      */
     public void generateBlockEntityTypeBlocks(final Path registriesJson,
@@ -479,7 +477,6 @@ public final class RegistryGenerator {
      * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
      * @param outputDirectory        generated Java source root
      * @param entityPackage          package the class is written into
-     *
      * @throws IOException if parsing or source generation fails, or if the entity
      *                     registry is absent from the report
      */
@@ -520,7 +517,6 @@ public final class RegistryGenerator {
      * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
      * @param outputDirectory        generated Java source root
      * @param registryDataPackage    package the generated class is written into
-     *
      * @throws IOException if parsing or source generation fails
      */
     public void generateEntityProperties(final Path registriesJson,

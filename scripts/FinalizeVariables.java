@@ -1,6 +1,7 @@
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
+import com.github.javaparser.Position;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.body.BodyDeclaration;
@@ -22,7 +23,6 @@ import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.ast.type.UnknownType;
-import com.github.javaparser.Position;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,7 +98,9 @@ final class FinalizeVariables {
         return builder.toString();
     }
 
-    /** Null for record components, bodiless methods and implicitly typed lambda parameters. */
+    /**
+     * Null for record components, bodiless methods and implicitly typed lambda parameters.
+     */
     private static Node parameterScope(final Parameter parameter) {
         final Node owner = parameter.getParentNode().orElse(null);
         if (owner instanceof final MethodDeclaration method) {

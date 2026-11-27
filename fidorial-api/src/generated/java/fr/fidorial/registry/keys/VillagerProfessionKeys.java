@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.VillagerProfession;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:villager_profession} registry.
@@ -89,21 +90,21 @@ public final class VillagerProfessionKeys {
     public static final TypedKey<VillagerProfession> WEAPONSMITH = create("weaponsmith");
 
     private static final List<TypedKey<VillagerProfession>> VALUES = List.of(
-        ARMORER,
-        BUTCHER,
-        CARTOGRAPHER,
-        CLERIC,
-        FARMER,
-        FISHERMAN,
-        FLETCHER,
-        LEATHERWORKER,
-        LIBRARIAN,
-        MASON,
-        NITWIT,
-        NONE,
-        SHEPHERD,
-        TOOLSMITH,
-        WEAPONSMITH
+            ARMORER,
+            BUTCHER,
+            CARTOGRAPHER,
+            CLERIC,
+            FARMER,
+            FISHERMAN,
+            FLETCHER,
+            LEATHERWORKER,
+            LIBRARIAN,
+            MASON,
+            NITWIT,
+            NONE,
+            SHEPHERD,
+            TOOLSMITH,
+            WEAPONSMITH
     );
 
     private VillagerProfessionKeys() {

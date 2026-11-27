@@ -29,7 +29,9 @@ import java.util.stream.Stream;
  */
 public final class Format {
 
-    /** The modules that applied the fidorial-spotless plugin. */
+    /**
+     * The modules that applied the fidorial-spotless plugin.
+     */
     private static final List<String> MODULES = List.of(
             "fidorial-annotation-processor",
             "fidorial-api",

@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.ChickenVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:chicken_variant} registry.
@@ -29,9 +30,9 @@ public final class ChickenVariantKeys {
     public static final TypedKey<ChickenVariant> WARM = create("warm");
 
     private static final List<TypedKey<ChickenVariant>> VALUES = List.of(
-        COLD,
-        TEMPERATE,
-        WARM
+            COLD,
+            TEMPERATE,
+            WARM
     );
 
     private ChickenVariantKeys() {

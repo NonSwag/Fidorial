@@ -8,9 +8,17 @@
   // java and layout are inherited by every module
   "java": "25",
   "layout": "maven",
-  "workspace": ["fidorial-annotation-processor","fidorial-api","fidorial-auth","fidorial-bootstrap","fidorial-server","fidorial-test-plugin",
+  "workspace": [
+    "fidorial-annotation-processor",
+    "fidorial-api",
+    "fidorial-auth",
+    "fidorial-bootstrap",
+    "fidorial-server",
+    "fidorial-test-plugin",
     // tooling, each resolved on its own ("isolated")
-    "fidorial-build-tools","fidorial-registry-generator"],
+    "fidorial-build-tools",
+    "fidorial-registry-generator"
+  ],
   // Code-quality tools, see fidorial-build-tools/project.jsonc
   "scripts": {
     "lint": "jpm run fidorial-build-tools:lint",

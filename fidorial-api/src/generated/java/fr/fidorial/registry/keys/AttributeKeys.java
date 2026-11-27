@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:attribute} registry.
@@ -214,46 +215,46 @@ public final class AttributeKeys {
     public static final TypedKey<Attribute> WAYPOINT_TRANSMIT_RANGE = create("waypoint_transmit_range");
 
     private static final List<TypedKey<Attribute>> VALUES = List.of(
-        AIR_DRAG_MODIFIER,
-        ARMOR,
-        ARMOR_TOUGHNESS,
-        ATTACK_DAMAGE,
-        ATTACK_KNOCKBACK,
-        ATTACK_SPEED,
-        BELOW_NAME_DISTANCE,
-        BLOCK_BREAK_SPEED,
-        BLOCK_INTERACTION_RANGE,
-        BOUNCINESS,
-        BURNING_TIME,
-        CAMERA_DISTANCE,
-        ENTITY_INTERACTION_RANGE,
-        EXPLOSION_KNOCKBACK_RESISTANCE,
-        FALL_DAMAGE_MULTIPLIER,
-        FLYING_SPEED,
-        FOLLOW_RANGE,
-        FRICTION_MODIFIER,
-        GRAVITY,
-        JUMP_STRENGTH,
-        KNOCKBACK_RESISTANCE,
-        LUCK,
-        MAX_ABSORPTION,
-        MAX_HEALTH,
-        MINING_EFFICIENCY,
-        MOVEMENT_EFFICIENCY,
-        MOVEMENT_SPEED,
-        NAME_TAG_DISTANCE,
-        OXYGEN_BONUS,
-        SAFE_FALL_DISTANCE,
-        SCALE,
-        SNEAKING_SPEED,
-        SPAWN_REINFORCEMENTS,
-        STEP_HEIGHT,
-        SUBMERGED_MINING_SPEED,
-        SWEEPING_DAMAGE_RATIO,
-        TEMPT_RANGE,
-        WATER_MOVEMENT_EFFICIENCY,
-        WAYPOINT_RECEIVE_RANGE,
-        WAYPOINT_TRANSMIT_RANGE
+            AIR_DRAG_MODIFIER,
+            ARMOR,
+            ARMOR_TOUGHNESS,
+            ATTACK_DAMAGE,
+            ATTACK_KNOCKBACK,
+            ATTACK_SPEED,
+            BELOW_NAME_DISTANCE,
+            BLOCK_BREAK_SPEED,
+            BLOCK_INTERACTION_RANGE,
+            BOUNCINESS,
+            BURNING_TIME,
+            CAMERA_DISTANCE,
+            ENTITY_INTERACTION_RANGE,
+            EXPLOSION_KNOCKBACK_RESISTANCE,
+            FALL_DAMAGE_MULTIPLIER,
+            FLYING_SPEED,
+            FOLLOW_RANGE,
+            FRICTION_MODIFIER,
+            GRAVITY,
+            JUMP_STRENGTH,
+            KNOCKBACK_RESISTANCE,
+            LUCK,
+            MAX_ABSORPTION,
+            MAX_HEALTH,
+            MINING_EFFICIENCY,
+            MOVEMENT_EFFICIENCY,
+            MOVEMENT_SPEED,
+            NAME_TAG_DISTANCE,
+            OXYGEN_BONUS,
+            SAFE_FALL_DISTANCE,
+            SCALE,
+            SNEAKING_SPEED,
+            SPAWN_REINFORCEMENTS,
+            STEP_HEIGHT,
+            SUBMERGED_MINING_SPEED,
+            SWEEPING_DAMAGE_RATIO,
+            TEMPT_RANGE,
+            WATER_MOVEMENT_EFFICIENCY,
+            WAYPOINT_RECEIVE_RANGE,
+            WAYPOINT_TRANSMIT_RANGE
     );
 
     private AttributeKeys() {

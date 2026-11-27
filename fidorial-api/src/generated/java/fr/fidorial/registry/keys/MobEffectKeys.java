@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MobEffect;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:mob_effect} registry.
@@ -219,47 +220,47 @@ public final class MobEffectKeys {
     public static final TypedKey<MobEffect> WITHER = create("wither");
 
     private static final List<TypedKey<MobEffect>> VALUES = List.of(
-        ABSORPTION,
-        BAD_OMEN,
-        BLINDNESS,
-        BREATH_OF_THE_NAUTILUS,
-        CONDUIT_POWER,
-        DARKNESS,
-        DOLPHINS_GRACE,
-        FIRE_RESISTANCE,
-        FREEZING,
-        GLOWING,
-        HASTE,
-        HEALTH_BOOST,
-        HERO_OF_THE_VILLAGE,
-        HUNGER,
-        INFESTED,
-        INSTANT_DAMAGE,
-        INSTANT_HEALTH,
-        INVISIBILITY,
-        JUMP_BOOST,
-        LEVITATION,
-        LUCK,
-        MINING_FATIGUE,
-        NAUSEA,
-        NIGHT_VISION,
-        OOZING,
-        POISON,
-        RAID_OMEN,
-        REGENERATION,
-        RESISTANCE,
-        SATURATION,
-        SLOW_FALLING,
-        SLOWNESS,
-        SPEED,
-        STRENGTH,
-        TRIAL_OMEN,
-        UNLUCK,
-        WATER_BREATHING,
-        WEAKNESS,
-        WEAVING,
-        WIND_CHARGED,
-        WITHER
+            ABSORPTION,
+            BAD_OMEN,
+            BLINDNESS,
+            BREATH_OF_THE_NAUTILUS,
+            CONDUIT_POWER,
+            DARKNESS,
+            DOLPHINS_GRACE,
+            FIRE_RESISTANCE,
+            FREEZING,
+            GLOWING,
+            HASTE,
+            HEALTH_BOOST,
+            HERO_OF_THE_VILLAGE,
+            HUNGER,
+            INFESTED,
+            INSTANT_DAMAGE,
+            INSTANT_HEALTH,
+            INVISIBILITY,
+            JUMP_BOOST,
+            LEVITATION,
+            LUCK,
+            MINING_FATIGUE,
+            NAUSEA,
+            NIGHT_VISION,
+            OOZING,
+            POISON,
+            RAID_OMEN,
+            REGENERATION,
+            RESISTANCE,
+            SATURATION,
+            SLOW_FALLING,
+            SLOWNESS,
+            SPEED,
+            STRENGTH,
+            TRIAL_OMEN,
+            UNLUCK,
+            WATER_BREATHING,
+            WEAKNESS,
+            WEAVING,
+            WIND_CHARGED,
+            WITHER
     );
 
     private MobEffectKeys() {

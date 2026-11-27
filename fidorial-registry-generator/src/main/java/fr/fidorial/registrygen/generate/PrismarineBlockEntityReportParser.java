@@ -26,7 +26,6 @@ public final class PrismarineBlockEntityReportParser {
      *
      * @param blockEntitiesJson path to Prismarine's {@code blockEntities.json}
      * @return block entity definitions, in report order
-     *
      * @throws IOException if the file cannot be read or isn't the expected array shape
      */
     public List<PrismarineBlockEntityDefinition> parse(final Path blockEntitiesJson) throws IOException {

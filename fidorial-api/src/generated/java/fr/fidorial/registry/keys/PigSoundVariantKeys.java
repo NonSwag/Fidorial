@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.PigSoundVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:pig_sound_variant} registry.
@@ -29,9 +30,9 @@ public final class PigSoundVariantKeys {
     public static final TypedKey<PigSoundVariant> MINI = create("mini");
 
     private static final List<TypedKey<PigSoundVariant>> VALUES = List.of(
-        BIG,
-        CLASSIC,
-        MINI
+            BIG,
+            CLASSIC,
+            MINI
     );
 
     private PigSoundVariantKeys() {

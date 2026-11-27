@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.CowSoundVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:cow_sound_variant} registry.
@@ -24,8 +25,8 @@ public final class CowSoundVariantKeys {
     public static final TypedKey<CowSoundVariant> MOODY = create("moody");
 
     private static final List<TypedKey<CowSoundVariant>> VALUES = List.of(
-        CLASSIC,
-        MOODY
+            CLASSIC,
+            MOODY
     );
 
     private CowSoundVariantKeys() {

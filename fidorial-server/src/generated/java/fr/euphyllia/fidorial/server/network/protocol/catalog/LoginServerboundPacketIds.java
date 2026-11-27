@@ -51,22 +51,22 @@ public interface LoginServerboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("cookie_response"),
-            Key.key("custom_query_answer"),
-            Key.key("hello"),
-            Key.key("key"),
-            Key.key("login_acknowledged"),
-            Key.key("options_applied")
-        },
-        new int[] {
-            COOKIE_RESPONSE_ID,
-            CUSTOM_QUERY_ANSWER_ID,
-            HELLO_ID,
-            KEY_ID,
-            LOGIN_ACKNOWLEDGED_ID,
-            OPTIONS_APPLIED_ID
-        }
+            new Key[]{
+                    Key.key("cookie_response"),
+                    Key.key("custom_query_answer"),
+                    Key.key("hello"),
+                    Key.key("key"),
+                    Key.key("login_acknowledged"),
+                    Key.key("options_applied")
+            },
+            new int[]{
+                    COOKIE_RESPONSE_ID,
+                    CUSTOM_QUERY_ANSWER_ID,
+                    HELLO_ID,
+                    KEY_ID,
+                    LOGIN_ACKNOWLEDGED_ID,
+                    OPTIONS_APPLIED_ID
+            }
     );
 
     /**

@@ -116,7 +116,7 @@ public interface BlockBehaviour {
      *
      * @param data the state
      * @return the color, {@link MapColor#NONE} for a block maps look through, or {@code null} (the
-     *         default) to keep the vanilla color of the block
+     * default) to keep the vanilla color of the block
      * @see MapManager#colorOf(BlockData)
      * @since 0.1.0
      */

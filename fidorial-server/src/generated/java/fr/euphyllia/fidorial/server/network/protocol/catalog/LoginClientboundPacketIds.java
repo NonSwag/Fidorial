@@ -56,24 +56,24 @@ public interface LoginClientboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("apply_options"),
-            Key.key("cookie_request"),
-            Key.key("custom_query"),
-            Key.key("key"),
-            Key.key("login_disconnect"),
-            Key.key("login_finished"),
-            Key.key("setup_compression")
-        },
-        new int[] {
-            APPLY_OPTIONS_ID,
-            COOKIE_REQUEST_ID,
-            CUSTOM_QUERY_ID,
-            KEY_ID,
-            LOGIN_DISCONNECT_ID,
-            LOGIN_FINISHED_ID,
-            SETUP_COMPRESSION_ID
-        }
+            new Key[]{
+                    Key.key("apply_options"),
+                    Key.key("cookie_request"),
+                    Key.key("custom_query"),
+                    Key.key("key"),
+                    Key.key("login_disconnect"),
+                    Key.key("login_finished"),
+                    Key.key("setup_compression")
+            },
+            new int[]{
+                    APPLY_OPTIONS_ID,
+                    COOKIE_REQUEST_ID,
+                    CUSTOM_QUERY_ID,
+                    KEY_ID,
+                    LOGIN_DISCONNECT_ID,
+                    LOGIN_FINISHED_ID,
+                    SETUP_COMPRESSION_ID
+            }
     );
 
     /**

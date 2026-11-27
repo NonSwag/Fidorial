@@ -167,7 +167,8 @@ public final class EnchantmentEffectSet implements EnchantmentBehaviour {
                 case "damage" -> damage = conditionals(value, ValueEffect::parse, where, skipped);
                 case "damage_protection" -> damageProtection = conditionals(value, ValueEffect::parse, where, skipped);
                 case "knockback" -> knockback = conditionals(value, ValueEffect::parse, where, skipped);
-                case "armor_effectiveness" -> armorEffectiveness = conditionals(value, ValueEffect::parse, where, skipped);
+                case "armor_effectiveness" ->
+                        armorEffectiveness = conditionals(value, ValueEffect::parse, where, skipped);
                 case "damage_immunity" -> damageImmunity = conditionals(value, unit -> Boolean.TRUE, where, skipped);
                 case "post_attack" -> postAttack = targeted(value, where, skipped);
                 case "tick" -> tick = conditionals(value, EntityEffect::parse, where, skipped);
@@ -526,7 +527,8 @@ public final class EnchantmentEffectSet implements EnchantmentBehaviour {
     /**
      * A {@code minecraft:attributes} entry.
      */
-    public record AttributeEffect(Key id, TypedKey<Attribute> attribute, LevelValue amount, AttributeModifier.Operation operation) {
+    public record AttributeEffect(Key id, TypedKey<Attribute> attribute, LevelValue amount,
+                                  AttributeModifier.Operation operation) {
     }
 
     /**

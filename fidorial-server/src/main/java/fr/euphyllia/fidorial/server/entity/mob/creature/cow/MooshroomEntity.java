@@ -44,11 +44,15 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class MooshroomEntity extends AbstractCow implements Category.Neutral, Mooshroom {
 
-    /** Mooshroom entity data: its colour, after the 18 entries every ageable mob has. */
+    /**
+     * Mooshroom entity data: its colour, after the 18 entries every ageable mob has.
+     */
     private static final int MD_VARIANT = 18;
 
     private static final int MUSHROOMS_WHEN_SHEARED = 5;
-    /** As in Vanilla, two parents of the same colour have a calf of the other one once in 1024. */
+    /**
+     * As in Vanilla, two parents of the same colour have a calf of the other one once in 1024.
+     */
     private static final int MUTATION_CHANCE = 1024;
     private static final float MYCELIUM_WALK_VALUE = 10.0f;
     private static final float LOUD_VOLUME = 2.0f;

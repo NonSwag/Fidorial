@@ -14,7 +14,8 @@ import java.util.Map;
 /**
  * The tags of every registry, their members by network ID.
  */
-public record ClientboundUpdateTagsPacket(Collection<ServerRegistry<?>> registries) implements ClientboundPacket<ClientboundUpdateTagsPacket> {
+public record ClientboundUpdateTagsPacket(
+        Collection<ServerRegistry<?>> registries) implements ClientboundPacket<ClientboundUpdateTagsPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundUpdateTagsPacket> CODEC = NetworkEncoder.member(ClientboundUpdateTagsPacket::encode);
 

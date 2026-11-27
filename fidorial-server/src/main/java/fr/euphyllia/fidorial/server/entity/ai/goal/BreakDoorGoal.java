@@ -190,7 +190,7 @@ public final class BreakDoorGoal implements Goal {
         progress = 0;
     }
 
-    private @Nullable BlockPosition  findDoor() {
+    private @Nullable BlockPosition findDoor() {
         if (!(mob.world() instanceof final ServerWorld world)) {
             return null;
         }

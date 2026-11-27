@@ -42,7 +42,7 @@ public final class BlockStateLightProperties {
     }
 
     private static void register(final TypedKey<BlockType> key, final int emission,
-            final int opacity) {
+                                 final int opacity) {
         EMISSION.put(key, emission);
         OPACITY.put(key, opacity);
     }

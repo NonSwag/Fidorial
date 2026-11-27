@@ -21,7 +21,9 @@ import java.util.stream.Stream;
  */
 public final class Lint {
 
-    /** The modules that applied the fidorial-build-conventions plugin with ErrorProne enabled. */
+    /**
+     * The modules that applied the fidorial-build-conventions plugin with ErrorProne enabled.
+     */
     private static final List<String> MODULES = List.of(
             "fidorial-annotation-processor",
             "fidorial-api",
@@ -29,7 +31,9 @@ public final class Lint {
             "fidorial-bootstrap",
             "fidorial-server");
 
-    /** A module's source folders: its own and the registry generator's output. */
+    /**
+     * A module's source folders: its own and the registry generator's output.
+     */
     private static final List<String> SOURCE_DIRS = List.of("src/main/java", "src/generated/java");
 
     private static final List<String> ERROR_PRONE = List.of(
@@ -57,7 +61,9 @@ public final class Lint {
                     "-Xep:StringCaseLocaleUsage:ERROR", "-Xep:DefaultLocale:ERROR", "-Xep:DefaultCharset:ERROR",
                     "-Xep:UnsafeLocaleUsage:ERROR"));
 
-    /** What ErrorProne needs of javac's internals, as documented at https://errorprone.info/docs/installation. */
+    /**
+     * What ErrorProne needs of javac's internals, as documented at https://errorprone.info/docs/installation.
+     */
     private static final List<String> JVM_EXPORTS = Stream.concat(
                     Stream.of("api", "file", "main", "model", "parser", "processing", "tree", "util")
                             .map(p -> "-J--add-exports=jdk.compiler/com.sun.tools.javac." + p + "=ALL-UNNAMED"),
@@ -167,7 +173,9 @@ public final class Lint {
         return line;
     }
 
-    /** javac's @argfile quoting, as jpm writes it. */
+    /**
+     * javac's @argfile quoting, as jpm writes it.
+     */
     private static String quote(final String s) {
         if (s.isEmpty() || s.chars().anyMatch(c -> c == ' ' || c == '"' || c == '\'' || c == '#' || c == '\\')) {
             return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";

@@ -19,7 +19,8 @@ import java.util.Map;
 public final class TestPluginTranslations {
 
     private static final Gson GSON = new Gson();
-    private static final Type LANGUAGE_TYPE = new TypeToken<Map<String, String>>() {}.getType();
+    private static final Type LANGUAGE_TYPE = new TypeToken<Map<String, String>>() {
+    }.getType();
 
     private static final Key STORE_KEY = Key.key("fidorial-testplugin", "translations");
 

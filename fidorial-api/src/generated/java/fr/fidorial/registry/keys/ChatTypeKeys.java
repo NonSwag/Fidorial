@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.chat.ChatTypeDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:chat_type} registry.
@@ -49,13 +50,13 @@ public final class ChatTypeKeys {
     public static final TypedKey<ChatTypeDefinition> TEAM_MSG_COMMAND_OUTGOING = create("team_msg_command_outgoing");
 
     private static final List<TypedKey<ChatTypeDefinition>> VALUES = List.of(
-        CHAT,
-        EMOTE_COMMAND,
-        MSG_COMMAND_INCOMING,
-        MSG_COMMAND_OUTGOING,
-        SAY_COMMAND,
-        TEAM_MSG_COMMAND_INCOMING,
-        TEAM_MSG_COMMAND_OUTGOING
+            CHAT,
+            EMOTE_COMMAND,
+            MSG_COMMAND_INCOMING,
+            MSG_COMMAND_OUTGOING,
+            SAY_COMMAND,
+            TEAM_MSG_COMMAND_INCOMING,
+            TEAM_MSG_COMMAND_OUTGOING
     );
 
     private ChatTypeKeys() {

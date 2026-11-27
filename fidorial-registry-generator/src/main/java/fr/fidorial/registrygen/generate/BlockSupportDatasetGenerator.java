@@ -138,7 +138,7 @@ public final class BlockSupportDatasetGenerator {
                 } else if ("snow".equals(name)) {
                     // a layer of snow holds blocks by its visible height, a layer taller than it lets entities stand
                     final int layers = Integer.parseInt(stateValues(block, ordinal).get("layers"));
-                    support = new double[][] {{0, 0, 0, 1, layers / 8.0, 1}};
+                    support = new double[][]{{0, 0, 0, 1, layers / 8.0, 1}};
                 } else {
                     support = collision;
                 }
@@ -216,12 +216,12 @@ public final class BlockSupportDatasetGenerator {
             final double maxY = box[4];
             final double maxZ = box[5];
             final double[] rectangle = switch (face) {
-                case 0 -> minY <= EPSILON && maxY > EPSILON ? new double[] {minX, minZ, maxX, maxZ} : null;
-                case 1 -> maxY >= 1 - EPSILON && minY < 1 - EPSILON ? new double[] {minX, minZ, maxX, maxZ} : null;
-                case 2 -> minZ <= EPSILON && maxZ > EPSILON ? new double[] {minX, minY, maxX, maxY} : null;
-                case 3 -> maxZ >= 1 - EPSILON && minZ < 1 - EPSILON ? new double[] {minX, minY, maxX, maxY} : null;
-                case 4 -> minX <= EPSILON && maxX > EPSILON ? new double[] {minZ, minY, maxZ, maxY} : null;
-                default -> maxX >= 1 - EPSILON && minX < 1 - EPSILON ? new double[] {minZ, minY, maxZ, maxY} : null;
+                case 0 -> minY <= EPSILON && maxY > EPSILON ? new double[]{minX, minZ, maxX, maxZ} : null;
+                case 1 -> maxY >= 1 - EPSILON && minY < 1 - EPSILON ? new double[]{minX, minZ, maxX, maxZ} : null;
+                case 2 -> minZ <= EPSILON && maxZ > EPSILON ? new double[]{minX, minY, maxX, maxY} : null;
+                case 3 -> maxZ >= 1 - EPSILON && minZ < 1 - EPSILON ? new double[]{minX, minY, maxX, maxY} : null;
+                case 4 -> minX <= EPSILON && maxX > EPSILON ? new double[]{minZ, minY, maxZ, maxY} : null;
+                default -> maxX >= 1 - EPSILON && minX < 1 - EPSILON ? new double[]{minZ, minY, maxZ, maxY} : null;
             };
             if (rectangle != null) {
                 rectangles.add(rectangle);

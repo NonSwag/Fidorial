@@ -41,7 +41,8 @@ public interface LightAccess {
             @Nullable BlockColumnAccess column,
             int topNonEmptySectionY,
             boolean populated
-    ) { }
+    ) {
+    }
 
     interface BlockColumnAccess {
         BlockState blockAt(int localX, int worldY, int localZ);

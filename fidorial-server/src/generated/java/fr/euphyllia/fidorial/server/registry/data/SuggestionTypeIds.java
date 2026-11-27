@@ -46,20 +46,20 @@ public interface SuggestionTypeIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("ask_server"),
-            Key.key("available_sounds"),
-            Key.key("literal"),
-            Key.key("post_effects"),
-            Key.key("summonable_entities")
-        },
-        new int[] {
-            ASK_SERVER_SUGGESTION_ID,
-            AVAILABLE_SOUNDS_SUGGESTION_ID,
-            LITERAL_SUGGESTION_ID,
-            POST_EFFECTS_SUGGESTION_ID,
-            SUMMONABLE_ENTITIES_SUGGESTION_ID
-        }
+            new Key[]{
+                    Key.key("ask_server"),
+                    Key.key("available_sounds"),
+                    Key.key("literal"),
+                    Key.key("post_effects"),
+                    Key.key("summonable_entities")
+            },
+            new int[]{
+                    ASK_SERVER_SUGGESTION_ID,
+                    AVAILABLE_SOUNDS_SUGGESTION_ID,
+                    LITERAL_SUGGESTION_ID,
+                    POST_EFFECTS_SUGGESTION_ID,
+                    SUMMONABLE_ENTITIES_SUGGESTION_ID
+            }
     );
 
     /**

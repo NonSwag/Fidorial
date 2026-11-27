@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.StatType;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:stat_type} registry.
@@ -59,15 +60,15 @@ public final class StatTypeKeys {
     public static final TypedKey<StatType> USED = create("used");
 
     private static final List<TypedKey<StatType>> VALUES = List.of(
-        BROKEN,
-        CRAFTED,
-        CUSTOM,
-        DROPPED,
-        KILLED,
-        KILLED_BY,
-        MINED,
-        PICKED_UP,
-        USED
+            BROKEN,
+            CRAFTED,
+            CUSTOM,
+            DROPPED,
+            KILLED,
+            KILLED_BY,
+            MINED,
+            PICKED_UP,
+            USED
     );
 
     private StatTypeKeys() {

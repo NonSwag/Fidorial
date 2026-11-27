@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Entity_Metadata
-public record ClientboundSetEntityMetadataPacket(int entityId, List<Entry> metadata) implements ClientboundPacket<ClientboundSetEntityMetadataPacket> {
+public record ClientboundSetEntityMetadataPacket(int entityId,
+                                                 List<Entry> metadata) implements ClientboundPacket<ClientboundSetEntityMetadataPacket> {
 
     private static final int METADATA_END = 0xFF;
 

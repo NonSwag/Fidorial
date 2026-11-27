@@ -1,6 +1,7 @@
 package fr.fidorial.entity.player;
 
-record PlayerAbilitiesImpl(boolean flightAllowed, boolean flying, float flySpeed, float walkSpeed) implements PlayerAbilities {
+record PlayerAbilitiesImpl(boolean flightAllowed, boolean flying, float flySpeed,
+                           float walkSpeed) implements PlayerAbilities {
 
     PlayerAbilitiesImpl {
         if (!Float.isFinite(flySpeed)) {

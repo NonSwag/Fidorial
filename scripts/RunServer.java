@@ -25,7 +25,9 @@ public final class RunServer {
                 "-XX:+DebugNonSafepoints"), List.of(args)));
     }
 
-    /** Builds the test plugin and the server, then copies the plugin to {@code <workDir>/plugins/TestPlugin.jar}. */
+    /**
+     * Builds the test plugin and the server, then copies the plugin to {@code <workDir>/plugins/TestPlugin.jar}.
+     */
     static void installTestPlugin(final Path workDir) throws Exception {
         final Path project = Path.of(System.getenv("JPM_PROJECT_DIR"));
         final int built = new ProcessBuilder(System.getenv("JPM_EXE"), "build",
@@ -53,7 +55,9 @@ public final class RunServer {
         return new ProcessBuilder(command).directory(workDir.toFile()).inheritIO().start().waitFor();
     }
 
-    /** The server's runtime classpath: its classes and resources, then its dependencies. */
+    /**
+     * The server's runtime classpath: its classes and resources, then its dependencies.
+     */
     private static String classpath() throws Exception {
         final List<String> entries = new ArrayList<>();
         // the module's jar holds both classes and resources (api-packages.list included)

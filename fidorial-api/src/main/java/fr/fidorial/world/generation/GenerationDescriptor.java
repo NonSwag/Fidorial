@@ -52,7 +52,8 @@ public sealed interface GenerationDescriptor {
      * @param biome          the biome of the whole world
      * @since 0.1.0
      */
-    record Flat(TypedKey<BlockType> floorBlock, int floorThickness, TypedKey<BiomeDefinition> biome) implements GenerationDescriptor {
+    record Flat(TypedKey<BlockType> floorBlock, int floorThickness,
+                TypedKey<BiomeDefinition> biome) implements GenerationDescriptor {
     }
 
     /**

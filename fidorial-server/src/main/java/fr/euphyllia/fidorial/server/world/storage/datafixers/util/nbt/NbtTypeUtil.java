@@ -33,7 +33,8 @@ public final class NbtTypeUtil extends TypeUtil<BinaryTag> {
     }
 
     @Override
-    @Nullable public Object convertFromBaseToGeneric(final @Nullable BinaryTag input, final TypeUtil<?> to) {
+    @Nullable
+    public Object convertFromBaseToGeneric(final @Nullable BinaryTag input, final TypeUtil<?> to) {
         return baseToGeneric(input);
     }
 
@@ -43,7 +44,8 @@ public final class NbtTypeUtil extends TypeUtil<BinaryTag> {
     }
 
     @Override
-    @Nullable public Object baseToGeneric(final @Nullable BinaryTag input) {
+    @Nullable
+    public Object baseToGeneric(final @Nullable BinaryTag input) {
         if (input == null || input == EndBinaryTag.endBinaryTag()) {
             return null;
         }
@@ -98,7 +100,8 @@ public final class NbtTypeUtil extends TypeUtil<BinaryTag> {
     }
 
     @Override
-    @Nullable public ObjectType getTypeBase(final BinaryTag value) {
+    @Nullable
+    public ObjectType getTypeBase(final BinaryTag value) {
         return switch (value) {
             case ByteBinaryTag _ -> ObjectType.BYTE;
             case ShortBinaryTag _ -> ObjectType.SHORT;

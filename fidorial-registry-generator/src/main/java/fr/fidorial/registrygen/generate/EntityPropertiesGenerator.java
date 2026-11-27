@@ -56,7 +56,6 @@ public final class EntityPropertiesGenerator {
      * @param prismarineEntities  Prismarine metadata keyed by plain entity name
      * @param registryDataPackage package the class is written into
      * @param outputDirectory     generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> entities,

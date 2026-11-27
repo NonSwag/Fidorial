@@ -26,12 +26,12 @@ public interface HandshakeServerboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("intention")
-        },
-        new int[] {
-            INTENTION_ID
-        }
+            new Key[]{
+                    Key.key("intention")
+            },
+            new int[]{
+                    INTENTION_ID
+            }
     );
 
     /**

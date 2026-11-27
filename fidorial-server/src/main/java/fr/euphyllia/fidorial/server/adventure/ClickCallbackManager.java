@@ -32,7 +32,8 @@ public final class ClickCallbackManager implements AutoCloseable {
         this.cleanupService.scheduleAtFixedRate(this::refresh, 1, 1, TimeUnit.SECONDS);
     }
 
-    private record ExpiringCallbackEntry(ClickCallback<Audience> callback, long expiresAt, AtomicInteger remainingUses) {
+    private record ExpiringCallbackEntry(ClickCallback<Audience> callback, long expiresAt,
+                                         AtomicInteger remainingUses) {
         private ExpiringCallbackEntry(final ClickCallback<Audience> callback, final long expiresAt, final int remainingUses) {
             this(Objects.requireNonNull(callback, "callback"), expiresAt, new AtomicInteger(remainingUses));
         }

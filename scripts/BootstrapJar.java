@@ -42,7 +42,9 @@ import java.util.zip.ZipEntry;
  */
 public final class BootstrapJar {
 
-    /** Reproducible entries, like the jars jpm writes. */
+    /**
+     * Reproducible entries, like the jars jpm writes.
+     */
     private static final FileTime EPOCH = FileTime.from(Instant.parse("1980-02-01T00:00:00Z"));
 
     public static void main(final String[] args) throws Exception {

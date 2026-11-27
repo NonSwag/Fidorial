@@ -32,7 +32,7 @@ public final class FarmAnimalVariants {
      * {@code spawns_cold_variant_farm_animals}, the temperate one elsewhere
      */
     public static <T> TypedKey<T> forBiome(final ServerWorld world, final Location location,
-                                    final TypedKey<T> temperate, final TypedKey<T> warm, final TypedKey<T> cold) {
+                                           final TypedKey<T> temperate, final TypedKey<T> warm, final TypedKey<T> cold) {
         final TypedKey<BiomeDefinition> biome = BlockView.biomeAt(world,
                 (int) Math.floor(location.x()), (int) Math.floor(location.y()), (int) Math.floor(location.z()));
         if (biome == null) {
@@ -63,7 +63,7 @@ public final class FarmAnimalVariants {
      * the serializer of that registry
      */
     public static <T> ClientboundSetEntityMetadataPacket.Entry metadata(final int index, final int serializerId,
-                                                                 final RegistryKey<T> registry, final TypedKey<T> variant) {
+                                                                        final RegistryKey<T> registry, final TypedKey<T> variant) {
         final int id = FidorialServer.getInstance().registries().registry(registry).networkId(variant);
         return ClientboundSetEntityMetadataPacket.Entry.raw(index, serializerId, buffer -> buffer.writeVarInt(id));
     }

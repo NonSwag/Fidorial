@@ -14,7 +14,9 @@ public final class VersionConstants {
 
     public static final String MINECRAFT_VERSION_ID = BuildConfig.MINECRAFT_VERSION_ID;
     public static final String MINECRAFT_VERSION_NAME = BuildConfig.MINECRAFT_VERSION_NAME;
-    /** MAJOR.MINOR or MAJOR.MINOR.PATCH, as opposed to a snapshot, pre-release or release candidate. */
+    /**
+     * MAJOR.MINOR or MAJOR.MINOR.PATCH, as opposed to a snapshot, pre-release or release candidate.
+     */
     public static final boolean IS_RELEASE = MINECRAFT_VERSION_ID.matches("\\d+\\.\\d+(?:\\.\\d+)?");
 
     public static final String FIDORIAL_VERSION = BuildConfig.VERSION;

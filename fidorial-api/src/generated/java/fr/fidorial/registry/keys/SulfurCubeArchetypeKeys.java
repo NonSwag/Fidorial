@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.SulfurCubeArchetype;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:sulfur_cube_archetype} registry.
@@ -79,19 +80,19 @@ public final class SulfurCubeArchetypeKeys {
     public static final TypedKey<SulfurCubeArchetype> STICKY = create("sticky");
 
     private static final List<TypedKey<SulfurCubeArchetype>> VALUES = List.of(
-        BOUNCY,
-        COLD,
-        EXPLOSIVE,
-        FAST_FLAT,
-        FAST_SLIDING,
-        HIGH_RESISTANCE,
-        HOT,
-        LIGHT,
-        REGULAR,
-        SLOW_BOUNCY,
-        SLOW_FLAT,
-        SLOW_SLIDING,
-        STICKY
+            BOUNCY,
+            COLD,
+            EXPLOSIVE,
+            FAST_FLAT,
+            FAST_SLIDING,
+            HIGH_RESISTANCE,
+            HOT,
+            LIGHT,
+            REGULAR,
+            SLOW_BOUNCY,
+            SLOW_FLAT,
+            SLOW_SLIDING,
+            STICKY
     );
 
     private SulfurCubeArchetypeKeys() {

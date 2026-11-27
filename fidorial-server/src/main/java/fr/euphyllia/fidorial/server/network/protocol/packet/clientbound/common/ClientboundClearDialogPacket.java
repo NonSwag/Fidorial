@@ -14,7 +14,8 @@ import java.util.Objects;
  */
 public record ClientboundClearDialogPacket(Key name) implements ClientboundPacket<ClientboundClearDialogPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundClearDialogPacket> CODEC = (_, _) -> {};
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundClearDialogPacket> CODEC = (_, _) -> {
+    };
 
     public ClientboundClearDialogPacket {
         Objects.requireNonNull(name, "name");

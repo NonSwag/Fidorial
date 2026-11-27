@@ -655,6 +655,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Creates a mock connection; used by scenario tests
+     *
      * @param server the server
      * @return the mock connection
      */
@@ -669,6 +670,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Attaches a built player to the mock connection; used by scenario tests
+     *
      * @param player the player to attach
      */
     public void bindMockPlayer(final ServerPlayer player) {
@@ -1065,6 +1067,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Adds a packet to the list of packets that should be exempt from rejection.
+     *
      * @param packet the packet to add
      */
     public void addExemptPacket(final Class<? extends ServerboundPacket> packet) {

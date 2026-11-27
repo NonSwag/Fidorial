@@ -9,7 +9,8 @@ import fr.fidorial.math.BlockPosition;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> channel, @Nullable T value) implements ClientboundPacket<ClientboundDebugValuePacket<?>> {
+public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> channel,
+                                             @Nullable T value) implements ClientboundPacket<ClientboundDebugValuePacket<?>> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugValuePacket<?>> CODEC = ClientboundDebugValuePacket::encode;
 
@@ -69,7 +70,8 @@ public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> chan
                 buf.writeInt(chunk.z());
                 buf.writeInt(chunk.x());
             }
-            case final Target.Block block -> buf.writePosition(block.pos().blockX(), block.pos().blockY(), block.pos().blockZ());
+            case final Target.Block block ->
+                    buf.writePosition(block.pos().blockX(), block.pos().blockY(), block.pos().blockZ());
         }
         final T value = packet.value();
         buf.writeVarInt(packet.channel().networkId());

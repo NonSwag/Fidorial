@@ -60,10 +60,11 @@ import fr.fidorial.registry.data.ZombieNautilusVariant;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
-import java.util.Objects;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * Identifies a Minecraft registry.

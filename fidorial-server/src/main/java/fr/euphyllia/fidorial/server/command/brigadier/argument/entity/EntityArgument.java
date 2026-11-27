@@ -143,7 +143,8 @@ public record EntityArgument<R>(
             return new Spec(argument.single(), argument.playersOnly());
         }
 
-        public record Spec(boolean single, boolean playersOnly) implements ArgumentTypeRegistrar.Spec<EntityArgument<?>> {
+        public record Spec(boolean single,
+                           boolean playersOnly) implements ArgumentTypeRegistrar.Spec<EntityArgument<?>> {
 
             @Override
             public EntityArgument<?> instantiate() {

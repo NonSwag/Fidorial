@@ -152,7 +152,7 @@ public final class ForceLoadCommand {
         context.getSource().sendMessage(forced.size() == 1
                 ? Component.translatable("commands.forceload.list.single", dimension, Component.text(joined))
                 : Component.translatable(
-                "commands.forceload.list.multiple", Component.text(forced.size()), dimension, Component.text(joined)));
+                        "commands.forceload.list.multiple", Component.text(forced.size()), dimension, Component.text(joined)));
         return forced.size();
     }
 

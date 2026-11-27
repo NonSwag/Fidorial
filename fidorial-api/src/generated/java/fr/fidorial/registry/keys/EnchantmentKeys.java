@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.item.enchantment.EnchantmentDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:enchantment} registry.
@@ -229,49 +230,49 @@ public final class EnchantmentKeys {
     public static final TypedKey<EnchantmentDefinition> WIND_BURST = create("wind_burst");
 
     private static final List<TypedKey<EnchantmentDefinition>> VALUES = List.of(
-        AQUA_AFFINITY,
-        BANE_OF_ARTHROPODS,
-        BINDING_CURSE,
-        BLAST_PROTECTION,
-        BREACH,
-        CHANNELING,
-        DENSITY,
-        DEPTH_STRIDER,
-        EFFICIENCY,
-        FEATHER_FALLING,
-        FIRE_ASPECT,
-        FIRE_PROTECTION,
-        FLAME,
-        FORTUNE,
-        FROST_WALKER,
-        IMPALING,
-        INFINITY,
-        KNOCKBACK,
-        LOOTING,
-        LOYALTY,
-        LUCK_OF_THE_SEA,
-        LUNGE,
-        LURE,
-        MENDING,
-        MULTISHOT,
-        PIERCING,
-        POWER,
-        PROJECTILE_PROTECTION,
-        PROTECTION,
-        PUNCH,
-        QUICK_CHARGE,
-        RESPIRATION,
-        RIPTIDE,
-        SHARPNESS,
-        SILK_TOUCH,
-        SMITE,
-        SOUL_SPEED,
-        SWEEPING_EDGE,
-        SWIFT_SNEAK,
-        THORNS,
-        UNBREAKING,
-        VANISHING_CURSE,
-        WIND_BURST
+            AQUA_AFFINITY,
+            BANE_OF_ARTHROPODS,
+            BINDING_CURSE,
+            BLAST_PROTECTION,
+            BREACH,
+            CHANNELING,
+            DENSITY,
+            DEPTH_STRIDER,
+            EFFICIENCY,
+            FEATHER_FALLING,
+            FIRE_ASPECT,
+            FIRE_PROTECTION,
+            FLAME,
+            FORTUNE,
+            FROST_WALKER,
+            IMPALING,
+            INFINITY,
+            KNOCKBACK,
+            LOOTING,
+            LOYALTY,
+            LUCK_OF_THE_SEA,
+            LUNGE,
+            LURE,
+            MENDING,
+            MULTISHOT,
+            PIERCING,
+            POWER,
+            PROJECTILE_PROTECTION,
+            PROTECTION,
+            PUNCH,
+            QUICK_CHARGE,
+            RESPIRATION,
+            RIPTIDE,
+            SHARPNESS,
+            SILK_TOUCH,
+            SMITE,
+            SOUL_SPEED,
+            SWEEPING_EDGE,
+            SWIFT_SNEAK,
+            THORNS,
+            UNBREAKING,
+            VANISHING_CURSE,
+            WIND_BURST
     );
 
     private EnchantmentKeys() {

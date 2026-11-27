@@ -9,7 +9,8 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-public record ServerboundClientInformationPacket(String language, int viewDistance, int displayedSkinParts) implements ServerboundPacket {
+public record ServerboundClientInformationPacket(String language, int viewDistance,
+                                                 int displayedSkinParts) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundClientInformationPacket> DECODER = NetworkDecoder.composite(
             StringLikeCodecs.string(16),

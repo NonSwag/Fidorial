@@ -26,7 +26,9 @@ final class JpmInfo {
     private JpmInfo() {
     }
 
-    /** {@code jpm info --json --classpath} of the project the script runs in. */
+    /**
+     * {@code jpm info --json --classpath} of the project the script runs in.
+     */
     static JsonObject read() throws IOException, InterruptedException {
         return read(Path.of(System.getenv("JPM_PROJECT_DIR")));
     }
@@ -68,11 +70,15 @@ final class JpmInfo {
         return out;
     }
 
-    /** A root of a closure: a package and the exclusions declared on the dependency. */
+    /**
+     * A root of a closure: a package and the exclusions declared on the dependency.
+     */
     record Root(String id, Set<String> excludes) {
     }
 
-    /** The module's declared dependencies of one scope (runtime, dev, test), with their exclusions. */
+    /**
+     * The module's declared dependencies of one scope (runtime, dev, test), with their exclusions.
+     */
     static List<Root> roots(final JsonObject module, final String scope) {
         final List<Root> roots = new ArrayList<>();
         for (final JsonElement e : module.getAsJsonArray("dependencies")) {
@@ -125,7 +131,9 @@ final class JpmInfo {
         return new ArrayList<>(seen);
     }
 
-    /** A package's files: its jars, or for a workspace module the jar it builds into. */
+    /**
+     * A package's files: its jars, or for a workspace module the jar it builds into.
+     */
     static List<Path> jars(final JsonObject pkg) {
         final List<Path> out = new ArrayList<>();
         if (pkg.get("kind").getAsString().equals("workspace")) {
@@ -138,7 +146,9 @@ final class JpmInfo {
         return out;
     }
 
-    /** {@code group:artifact:version[:classifier]} of a plain Maven package; empty for workspace, Git and patched ones. */
+    /**
+     * {@code group:artifact:version[:classifier]} of a plain Maven package; empty for workspace, Git and patched ones.
+     */
     static Optional<String> coordinates(final JsonObject pkg) {
         if (!pkg.get("kind").getAsString().equals("maven")) {
             return Optional.empty();

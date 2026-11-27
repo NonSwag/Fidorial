@@ -40,7 +40,7 @@ public interface WorldPaths {
      *
      * @since 0.1.0
      */
-    public interface RootWorldPaths {
+    interface RootWorldPaths {
 
         /**
          * Returns the directory holding the world, e.g. {@code world}.

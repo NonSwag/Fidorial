@@ -31,14 +31,14 @@ public interface StatusServerboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("ping_request"),
-            Key.key("status_request")
-        },
-        new int[] {
-            PING_REQUEST_ID,
-            STATUS_REQUEST_ID
-        }
+            new Key[]{
+                    Key.key("ping_request"),
+                    Key.key("status_request")
+            },
+            new int[]{
+                    PING_REQUEST_ID,
+                    STATUS_REQUEST_ID
+            }
     );
 
     /**

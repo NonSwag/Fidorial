@@ -83,8 +83,8 @@ public final class Pipeline {
         final List<RegistryTypeDefinition> types = settings.registries().isEmpty()
                 ? SupportedRegistries.ALL
                 : settings.registries().entrySet().stream()
-                  .map(e -> RegistryTypeDefinition.parse(e.getKey(), e.getValue()))
-                  .toList();
+                .map(e -> RegistryTypeDefinition.parse(e.getKey(), e.getValue()))
+                .toList();
         generator.generate(reports.resolve("registries.json"), existing(vanillaData), staging, dataset, types,
                 Set.copyOf(settings.protocolIdRegistries()), settings.generatedPackage(), settings.registryDataPackage(),
                 settings.registryKeysPackage(), settings.generateRegistryKey());
@@ -228,7 +228,9 @@ public final class Pipeline {
         Files.writeString(stamp, arguments);
     }
 
-    /** Downloads Prismarine minecraft-data's full {@code pc/<version>} data directory. */
+    /**
+     * Downloads Prismarine minecraft-data's full {@code pc/<version>} data directory.
+     */
     private Path downloadPrismarineData() throws IOException, InterruptedException {
         final String version = settings.prismarineMinecraftData();
         final Path out = settings.workingDirectory().resolve("prismarine").resolve(version);
@@ -274,7 +276,9 @@ public final class Pipeline {
 
     // ------------------------------------------------------------------ helpers
 
-    /** Newer versions write one file per item, older ones a single items.json. */
+    /**
+     * Newer versions write one file per item, older ones a single items.json.
+     */
     private Path itemComponentsReport() throws IOException {
         for (final Path candidate : List.of(itemComponents, reports.resolve("items.json"))) {
             if (Files.exists(candidate)) {

@@ -34,7 +34,7 @@ public record PatternArgument(Pattern pattern, @Nullable Component errorMessage)
 
     public PatternArgument {
         Preconditions.checkArgument(pattern.flags() == 0,
-                "Pattern flags aren't sent to clients, use inline flags instead: %s", pattern);
+                                    "Pattern flags aren't sent to clients, use inline flags instead: %s", pattern);
     }
 
     public static PatternArgument pattern(final Pattern pattern, final @Nullable Component errorMessage) {
@@ -99,7 +99,8 @@ public record PatternArgument(Pattern pattern, @Nullable Component errorMessage)
             return new Spec(argument.pattern(), argument.errorMessage());
         }
 
-        public record Spec(Pattern pattern, @Nullable Component errorMessage) implements ArgumentTypeRegistrar.Spec<PatternArgument> {
+        public record Spec(Pattern pattern,
+                           @Nullable Component errorMessage) implements ArgumentTypeRegistrar.Spec<PatternArgument> {
 
             @Override
             public PatternArgument instantiate() {

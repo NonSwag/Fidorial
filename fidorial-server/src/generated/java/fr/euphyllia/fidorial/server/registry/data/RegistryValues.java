@@ -53,12 +53,13 @@ import fr.fidorial.registry.data.WolfSoundVariant;
 import fr.fidorial.registry.data.WolfVariant;
 import fr.fidorial.registry.data.WorldClock;
 import fr.fidorial.registry.data.ZombieNautilusVariant;
+import net.kyori.adventure.key.Key;
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
-import net.kyori.adventure.key.Key;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Values of the registries without a bound API type, each carrying only its key.

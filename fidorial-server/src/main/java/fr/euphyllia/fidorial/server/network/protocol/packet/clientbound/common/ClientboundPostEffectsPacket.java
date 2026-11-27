@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 import java.util.Collection;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Post_Effects
-public record ClientboundPostEffectsPacket(Key name, Collection<Key> postEffects) implements ClientboundPacket<ClientboundPostEffectsPacket> {
+public record ClientboundPostEffectsPacket(Key name,
+                                           Collection<Key> postEffects) implements ClientboundPacket<ClientboundPostEffectsPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundPostEffectsPacket> CODEC =
             NetworkEncoder.field(StringLikeCodecs.KEY_ARRAY, packet -> packet.postEffects().toArray(Key[]::new));

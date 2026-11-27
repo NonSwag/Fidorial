@@ -151,7 +151,8 @@ public class ServerboundPackets {
         return read;
     }
 
-    private record StateReaders(Map<Key, NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket>> readers) {
+    private record StateReaders(
+            Map<Key, NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket>> readers) {
 
         StateReaders register(final Key name, final NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket> decoder) {
             readers.put(name, decoder);

@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.JukeboxSong;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:jukebox_song} registry.
@@ -129,29 +130,29 @@ public final class JukeboxSongKeys {
     public static final TypedKey<JukeboxSong> WARD = create("ward");
 
     private static final List<TypedKey<JukeboxSong>> VALUES = List.of(
-        _11,
-        _13,
-        _5,
-        BLOCKS,
-        BOUNCE,
-        CAT,
-        CHIRP,
-        CREATOR,
-        CREATOR_MUSIC_BOX,
-        FAR,
-        FLURRY,
-        LAVA_CHICKEN,
-        MALL,
-        MELLOHI,
-        OTHERSIDE,
-        PIGSTEP,
-        PRECIPICE,
-        RELIC,
-        STAL,
-        STRAD,
-        TEARS,
-        WAIT,
-        WARD
+            _11,
+            _13,
+            _5,
+            BLOCKS,
+            BOUNCE,
+            CAT,
+            CHIRP,
+            CREATOR,
+            CREATOR_MUSIC_BOX,
+            FAR,
+            FLURRY,
+            LAVA_CHICKEN,
+            MALL,
+            MELLOHI,
+            OTHERSIDE,
+            PIGSTEP,
+            PRECIPICE,
+            RELIC,
+            STAL,
+            STRAD,
+            TEARS,
+            WAIT,
+            WARD
     );
 
     private JukeboxSongKeys() {

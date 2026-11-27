@@ -35,7 +35,7 @@ import java.util.List;
  * @param waterFogColor                    underwater fog color, packed RGB — {@code minecraft:visual/water_fog_color}
  * @param waterFogStartDistance            distance in blocks at which underwater fog begins — {@code minecraft:visual/water_fog_start_distance}
  * @param waterFogEndDistance              distance in blocks at which underwater fog reaches full density — {@code minecraft:visual/water_fog_end_distance}
- * @param hasSkyOccluder                    whether the lower half of the skybox hides the sun, moon and stars — {@code minecraft:visual/has_sky_occluder}
+ * @param hasSkyOccluder                   whether the lower half of the skybox hides the sun, moon and stars — {@code minecraft:visual/has_sky_occluder}
  * @param musicVolume                      volume music fades to, within {@code [0, 1]} — {@code minecraft:audio/music_volume}
  * @param fireflyBushSounds                whether firefly bushes emit ambient sound — {@code minecraft:audio/firefly_bush_sounds}
  * @param canStartRaid                     whether a raid can begin here — {@code minecraft:gameplay/can_start_raid}

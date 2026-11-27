@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.TrimPattern;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:trim_pattern} registry.
@@ -104,24 +105,24 @@ public final class TrimPatternKeys {
     public static final TypedKey<TrimPattern> WILD = create("wild");
 
     private static final List<TypedKey<TrimPattern>> VALUES = List.of(
-        BOLT,
-        COAST,
-        DUNE,
-        EYE,
-        FLOW,
-        HOST,
-        RAISER,
-        RIB,
-        SENTRY,
-        SHAPER,
-        SILENCE,
-        SNOUT,
-        SPIRE,
-        TIDE,
-        VEX,
-        WARD,
-        WAYFINDER,
-        WILD
+            BOLT,
+            COAST,
+            DUNE,
+            EYE,
+            FLOW,
+            HOST,
+            RAISER,
+            RIB,
+            SENTRY,
+            SHAPER,
+            SILENCE,
+            SNOUT,
+            SPIRE,
+            TIDE,
+            VEX,
+            WARD,
+            WAYFINDER,
+            WILD
     );
 
     private TrimPatternKeys() {

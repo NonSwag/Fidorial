@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DecoratedPotPattern;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:decorated_pot_pattern} registry.
@@ -129,29 +130,29 @@ public final class DecoratedPotPatternKeys {
     public static final TypedKey<DecoratedPotPattern> SNORT = create("snort");
 
     private static final List<TypedKey<DecoratedPotPattern>> VALUES = List.of(
-        ANGLER,
-        ARCHER,
-        ARMS_UP,
-        BLADE,
-        BREWER,
-        BURN,
-        DANGER,
-        EXPLORER,
-        FLOW,
-        FRIEND,
-        GUSTER,
-        HEART,
-        HEARTBREAK,
-        HOWL,
-        MINER,
-        MOURNER,
-        PLENTY,
-        PRIZE,
-        SCRAPE,
-        SHEAF,
-        SHELTER,
-        SKULL,
-        SNORT
+            ANGLER,
+            ARCHER,
+            ARMS_UP,
+            BLADE,
+            BREWER,
+            BURN,
+            DANGER,
+            EXPLORER,
+            FLOW,
+            FRIEND,
+            GUSTER,
+            HEART,
+            HEARTBREAK,
+            HOWL,
+            MINER,
+            MOURNER,
+            PLENTY,
+            PRIZE,
+            SCRAPE,
+            SHEAF,
+            SHELTER,
+            SKULL,
+            SNORT
     );
 
     private DecoratedPotPatternKeys() {

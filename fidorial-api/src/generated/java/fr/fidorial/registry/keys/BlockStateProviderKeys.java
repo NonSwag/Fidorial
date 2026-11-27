@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockStateProvider;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:worldgen/block_state_provider} registry.
@@ -54,14 +55,14 @@ public final class BlockStateProviderKeys {
     public static final TypedKey<BlockStateProvider> SOIL_BENEATH_TREE = create("soil_beneath_tree");
 
     private static final List<TypedKey<BlockStateProvider>> VALUES = List.of(
-        CAVE_VINES_BODY,
-        CAVE_VINES_HEAD,
-        FLOWER_FLOWER_FOREST,
-        FLOWER_MEADOW,
-        FLOWER_PLAIN,
-        MANGROVE_PROPAGULE,
-        PODZOL_BENEATH_TREE,
-        SOIL_BENEATH_TREE
+            CAVE_VINES_BODY,
+            CAVE_VINES_HEAD,
+            FLOWER_FLOWER_FOREST,
+            FLOWER_MEADOW,
+            FLOWER_PLAIN,
+            MANGROVE_PROPAGULE,
+            PODZOL_BENEATH_TREE,
+            SOIL_BENEATH_TREE
     );
 
     private BlockStateProviderKeys() {

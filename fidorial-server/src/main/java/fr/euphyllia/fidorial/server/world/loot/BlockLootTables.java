@@ -358,7 +358,8 @@ public final class BlockLootTables {
                 final int max = number(definition.get("max"), roll, min);
                 yield max <= min ? min : min + roll.random().nextInt(max - min + 1);
             }
-            case "binomial" -> binomial(number(definition.get("n"), roll, 0), definition.get("p").getAsFloat(), roll.random());
+            case "binomial" ->
+                    binomial(number(definition.get("n"), roll, 0), definition.get("p").getAsFloat(), roll.random());
             default -> fallback;
         };
     }

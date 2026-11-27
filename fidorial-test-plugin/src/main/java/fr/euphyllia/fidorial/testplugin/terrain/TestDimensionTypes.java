@@ -43,13 +43,13 @@ public final class TestDimensionTypes {
                     .canStartRaid(false)
                     .piglinsZombify(false)
                     .bedRule(new BedRule(
-                            BedRule.AccessCondition.NEVER,
-                            BedRule.AccessCondition.WHEN_DARK,
-                            false,
-                            true,
-                            Optional.of(
-                                    Component.translatable("fidorial.bed.sleep.not_allowed")
-                            ))
+                                    BedRule.AccessCondition.NEVER,
+                                    BedRule.AccessCondition.WHEN_DARK,
+                                    false,
+                                    true,
+                                    Optional.of(
+                                            Component.translatable("fidorial.bed.sleep.not_allowed")
+                                    ))
                     )
             )
             .addTimeline(TimelineReference.tag(TimelineTagKeys.IN_NETHER))

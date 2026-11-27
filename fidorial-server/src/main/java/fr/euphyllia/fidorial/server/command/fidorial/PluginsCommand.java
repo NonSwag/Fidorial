@@ -31,7 +31,9 @@ public final class PluginsCommand {
 
     private static final String PERMISSION = "fidorial.command.plugins";
     private static final String ARGUMENT = "plugin";
-    /** Stack trace lines shown in chat; the full trace is in the server log. */
+    /**
+     * Stack trace lines shown in chat; the full trace is in the server log.
+     */
     private static final int SHOWN_DETAIL_LINES = 12;
 
     private static final SuggestionProvider<CommandSource> PLUGINS = (context, builder) -> {

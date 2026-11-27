@@ -20,6 +20,7 @@ public final class PositionData {
             buf.writeDouble(y);
             buf.writeDouble(z);
         }
+
         public static Vec3D readFrom(final PacketBuffer buf) {
             final double x = buf.readDouble();
             final double y = buf.readDouble();
@@ -59,6 +60,7 @@ public final class PositionData {
             buf.writeShort(y);
             buf.writeShort(z);
         }
+
         public static DeltaVec3D readFrom(final PacketBuffer buf) {
             final short x = buf.readShort();
             final short y = buf.readShort();
@@ -74,6 +76,7 @@ public final class PositionData {
         public void writeTo(final PacketBuffer buf) {
             buf.writeLpVec3(x, y, z);
         }
+
         public static VelocityVec3D readFrom(final PacketBuffer buf) {
             final double[] velocity = buf.readLpVec3();
             return new VelocityVec3D(velocity[0], velocity[1], velocity[2]);
@@ -88,6 +91,7 @@ public final class PositionData {
             buf.writeFloat(yaw);
             buf.writeFloat(pitch);
         }
+
         public static FloatRotation readFrom(final PacketBuffer buf) {
             final float yaw = buf.readFloat();
             final float pitch = buf.readFloat();
@@ -114,6 +118,7 @@ public final class PositionData {
             deltaMovement.writeTo(buf);
             rotation.writeTo(buf);
         }
+
         public static PositionMoveRotationData readFrom(final PacketBuffer buf) {
             final Vec3D position = Vec3D.readFrom(buf);
             final Vec3D deltaMovement = Vec3D.readFrom(buf);

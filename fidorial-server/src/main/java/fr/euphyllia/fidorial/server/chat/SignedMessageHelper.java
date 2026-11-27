@@ -33,7 +33,8 @@ public final class SignedMessageHelper {
         return new UnsignedContentOverride(message, unsignedContent);
     }
 
-    private record UnsignedContentOverride(SignedMessage delegate, @Nullable Component unsignedContent) implements SignedMessage {
+    private record UnsignedContentOverride(SignedMessage delegate,
+                                           @Nullable Component unsignedContent) implements SignedMessage {
         @Override
         public Identity identity() {
             return delegate.identity();

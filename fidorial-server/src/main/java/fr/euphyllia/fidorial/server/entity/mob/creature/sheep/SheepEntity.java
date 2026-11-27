@@ -75,7 +75,9 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private static final double LOOK_AT_PLAYER_RANGE = 6.0;
     private static final float STEP_VOLUME = 0.15f;
 
-    /** Sheep entity data, after the 18 entries every ageable mob has: its colour, and whether it is sheared. */
+    /**
+     * Sheep entity data, after the 18 entries every ageable mob has: its colour, and whether it is sheared.
+     */
     private static final int MD_WOOL = 18;
     private static final int COLOR_MASK = 0x0F;
     private static final int SHEARED_FLAG = 0x10;
@@ -84,7 +86,9 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private static final int MAX_WOOL_WHEN_SHEARED = 3;
     private static final int MIN_MUTTON = 1;
     private static final int MAX_MUTTON = 2;
-    /** How much older a lamb gets when it grazes, in seconds. */
+    /**
+     * How much older a lamb gets when it grazes, in seconds.
+     */
     private static final int GRAZE_GROWTH_SECONDS = 60;
 
     private final PanicGoal panicGoal;

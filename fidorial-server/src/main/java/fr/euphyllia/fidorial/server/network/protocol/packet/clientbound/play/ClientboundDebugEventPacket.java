@@ -10,7 +10,8 @@ import net.kyori.adventure.key.Key;
 import java.util.Objects;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Debug_Event
-public record ClientboundDebugEventPacket<T>(DebugChannel<T> channel, T value) implements ClientboundPacket<ClientboundDebugEventPacket<?>> {
+public record ClientboundDebugEventPacket<T>(DebugChannel<T> channel,
+                                             T value) implements ClientboundPacket<ClientboundDebugEventPacket<?>> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugEventPacket<?>> CODEC = ClientboundDebugEventPacket::encode;
 

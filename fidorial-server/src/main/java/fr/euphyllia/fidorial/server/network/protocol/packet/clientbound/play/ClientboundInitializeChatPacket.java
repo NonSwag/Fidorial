@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 
 import java.util.UUID;
 
-public record ClientboundInitializeChatPacket(UUID profileId, SignedChatSession chatSession) implements ClientboundPacket<ClientboundInitializeChatPacket> {
+public record ClientboundInitializeChatPacket(UUID profileId,
+                                              SignedChatSession chatSession) implements ClientboundPacket<ClientboundInitializeChatPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundInitializeChatPacket> CODEC = NetworkEncoder.member(ClientboundInitializeChatPacket::encode);
 

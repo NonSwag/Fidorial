@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.ZombieNautilusVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:zombie_nautilus_variant} registry.
@@ -24,8 +25,8 @@ public final class ZombieNautilusVariantKeys {
     public static final TypedKey<ZombieNautilusVariant> WARM = create("warm");
 
     private static final List<TypedKey<ZombieNautilusVariant>> VALUES = List.of(
-        TEMPERATE,
-        WARM
+            TEMPERATE,
+            WARM
     );
 
     private ZombieNautilusVariantKeys() {

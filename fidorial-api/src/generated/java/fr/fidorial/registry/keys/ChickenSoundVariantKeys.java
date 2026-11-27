@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.ChickenSoundVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:chicken_sound_variant} registry.
@@ -24,8 +25,8 @@ public final class ChickenSoundVariantKeys {
     public static final TypedKey<ChickenSoundVariant> PICKY = create("picky");
 
     private static final List<TypedKey<ChickenSoundVariant>> VALUES = List.of(
-        CLASSIC,
-        PICKY
+            CLASSIC,
+            PICKY
     );
 
     private ChickenSoundVariantKeys() {

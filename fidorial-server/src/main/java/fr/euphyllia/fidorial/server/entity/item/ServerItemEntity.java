@@ -51,7 +51,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class ServerItemEntity extends AbstractEntity implements ItemEntity {
 
-    /** Item entity data: the stack, after the 8 entries every entity has. */
+    /**
+     * Item entity data: the stack, after the 8 entries every entity has.
+     */
     private static final int METADATA_ITEM = 8;
     private static final int METADATA_TYPE_SLOT = 7;
 
@@ -65,7 +67,9 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private static final double WATER_LIFT = 5.0E-4;
     private static final double MAX_WATER_RISE = 0.06;
 
-    /** How far a single movement step may go, so that a fast item does not tunnel through a block. */
+    /**
+     * How far a single movement step may go, so that a fast item does not tunnel through a block.
+     */
     private static final double MAX_STEP = 0.2;
     private static final double EPSILON = 1.0E-7;
 
@@ -75,21 +79,29 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
      */
     private static final double IMPACT_THRESHOLD = GRAVITY * 1.5;
 
-    /** How far below the bottom of the world an item falls before it is gone. */
+    /**
+     * How far below the bottom of the world an item falls before it is gone.
+     */
     private static final int VOID_DEPTH = 64;
 
-    /** How close two items must be to merge, on top of touching: half a block sideways. */
+    /**
+     * How close two items must be to merge, on top of touching: half a block sideways.
+     */
     private static final double MERGE_REACH = 0.5;
     private static final int MERGE_INTERVAL_MOVING = 2;
     private static final int MERGE_INTERVAL_STILL = 40;
 
-    /** A player picks an item up from this far around their hitbox, sideways then up and down. */
+    /**
+     * A player picks an item up from this far around their hitbox, sideways then up and down.
+     */
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_VERTICAL = 0.5;
     private static final double PLAYER_HALF_WIDTH = 0.3;
     private static final double PLAYER_HEIGHT = 1.8;
 
-    /** The longest the client goes without a full position. */
+    /**
+     * The longest the client goes without a full position.
+     */
     private static final int POSITION_SYNC_INTERVAL = 60;
 
     /**

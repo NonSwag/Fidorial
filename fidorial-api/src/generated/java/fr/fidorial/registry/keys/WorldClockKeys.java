@@ -4,9 +4,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.WorldClock;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:world_clock} registry.
@@ -24,8 +25,8 @@ public final class WorldClockKeys {
     public static final TypedKey<WorldClock> THE_END = create("the_end");
 
     private static final List<TypedKey<WorldClock>> VALUES = List.of(
-        OVERWORLD,
-        THE_END
+            OVERWORLD,
+            THE_END
     );
 
     private WorldClockKeys() {

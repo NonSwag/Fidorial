@@ -210,11 +210,11 @@ public final class CraftingTests {
         final ServerPlayer player = survivalPlayer(helper, "CancelledCrafter");
         final InventoryMenu menu = player.inventoryMenu();
         try (final Subscription _ = FidorialServer.getInstance().events()
-                .subscribe(PlayerCraftItemEvent.class, event -> {
-                    if (event.player() == player) {
-                        event.setCancelled(true);
-                    }
-                })) {
+                     .subscribe(PlayerCraftItemEvent.class, event -> {
+                         if (event.player() == player) {
+                             event.setCancelled(true);
+                         }
+                     })) {
             menu.grid().set(0, stack(ItemKeys.OAK_LOG, 1));
             menu.refreshResult();
             click(menu, InventoryMenu.RESULT_SLOT, 0, ServerboundContainerClickPacket.MODE_PICKUP);

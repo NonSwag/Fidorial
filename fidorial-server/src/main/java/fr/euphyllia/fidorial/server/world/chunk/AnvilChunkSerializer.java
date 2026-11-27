@@ -322,7 +322,8 @@ public class AnvilChunkSerializer {
                 ? ((NbtMapType) V5119.expandNoiseBiomes(NbtMapType.of(c.getCompound("noise_biomes")))).toCompound()
                 : c.getCompound("biomes");
         for (final BinaryTag t : bio.getList("palette")) {
-            if (t instanceof final StringBinaryTag st) biomePalette.add(TypedKey.withRegistry(RegistryKey.BIOME, st.value()));
+            if (t instanceof final StringBinaryTag st)
+                biomePalette.add(TypedKey.withRegistry(RegistryKey.BIOME, st.value()));
         }
         if (biomePalette.isEmpty()) biomePalette.add(defaultBiome);
         final PalettedContainer<TypedKey<BiomeDefinition>> biomes =

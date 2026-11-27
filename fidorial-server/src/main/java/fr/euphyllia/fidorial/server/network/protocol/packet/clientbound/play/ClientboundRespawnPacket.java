@@ -15,7 +15,8 @@ import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Respawn
 @NeedsToBeRevisited("Sends stubs for some fields")
-public record ClientboundRespawnPacket(Key dimensionKey, TypedKey<DimensionTypeDefinition> dimensionType, int gameMode, int dataToKeep, boolean isFlat)
+public record ClientboundRespawnPacket(Key dimensionKey, TypedKey<DimensionTypeDefinition> dimensionType, int gameMode,
+                                       int dataToKeep, boolean isFlat)
         implements ClientboundPacket<ClientboundRespawnPacket> {
 
     /**

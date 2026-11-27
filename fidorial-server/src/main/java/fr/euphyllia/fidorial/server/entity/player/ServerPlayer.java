@@ -156,12 +156,18 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private static final double HALF_WIDTH = 0.3;
     private static final double HEIGHT = 1.8;
     private static final int VOID_MARGIN = 64;
-    /** A player takes one orb every other tick. */
+    /**
+     * A player takes one orb every other tick.
+     */
     private static final int TAKE_EXPERIENCE_DELAY_TICKS = 2;
-    /** The level-up sound rings at most once every five seconds. */
+    /**
+     * The level-up sound rings at most once every five seconds.
+     */
     private static final int LEVEL_UP_SOUND_INTERVAL_TICKS = 100;
     private static final int LEVEL_UP_SOUND_EVERY = 5;
-    /** A dead player leaves 7 points per level, 100 at most. */
+    /**
+     * A dead player leaves 7 points per level, 100 at most.
+     */
     private static final int DEATH_EXPERIENCE_PER_LEVEL = 7;
     private static final int MAX_DEATH_EXPERIENCE = 100;
     private static final float VOID_DAMAGE = 4.0f;

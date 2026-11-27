@@ -27,8 +27,10 @@ public final class PregenTests {
                 CENTER_CHUNK_X,
                 CENTER_CHUNK_Z,
                 radius,
-                ignored -> {},
-                () -> {},
+                ignored -> {
+                },
+                () -> {
+                },
                 () -> {
                 }
         );

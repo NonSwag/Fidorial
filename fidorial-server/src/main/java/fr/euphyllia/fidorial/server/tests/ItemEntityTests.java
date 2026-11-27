@@ -36,7 +36,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unused")
 public final class ItemEntityTests {
 
-    /** Items rest on a stone floor whose top is at this height. */
+    /**
+     * Items rest on a stone floor whose top is at this height.
+     */
     private static final double FLOOR_TOP = 65.0;
     private static final int FLOOR_RADIUS = 4;
     /**
