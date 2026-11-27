@@ -22,10 +22,10 @@
     "org.jspecify:jspecify": "1.0.1",
     "org.slf4j:slf4j-api": "2.0.20",
     "it.unimi.dsi:fastutil": "8.5.19",
-    "org.spongepowered:configurate-yaml": "4.3.0-GeyserMC"
+    "org.spongepowered:configurate-yaml": "4.3.0-GeyserMC",
+    "org.jetbrains:annotations": "26.1.0"
   },
   "dev": {
-    "org.jetbrains:annotations": "26.1.0",
     "workspace:fidorial-annotation-processor": "*"
   },
   "javacArgs": ["--add-reads", "fr.fidorial=ALL-UNNAMED"],

@@ -663,9 +663,6 @@
       "type": "float[]"
     },
     {
-      "type": "fr.euphyllia.fidorial.server.adventure.providers.AdventurePropertiesDefaultOverrideProviderImpl"
-    },
-    {
       "type": "fr.euphyllia.fidorial.server.adventure.providers.ComponentLoggerProviderImpl"
     },
     {
@@ -3204,9 +3201,6 @@
     },
     {
       "glob": "META-INF/services/javax.xml.parsers.SAXParserFactory"
-    },
-    {
-      "glob": "META-INF/services/net.kyori.adventure.internal.properties.AdventureProperties$DefaultOverrideProvider"
     },
     {
       "glob": "META-INF/services/net.kyori.adventure.text.logger.slf4j.ComponentLoggerProvider"

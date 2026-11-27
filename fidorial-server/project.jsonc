@@ -106,10 +106,7 @@
   },
   "javacArgs": [
     "--add-reads", "fr.fidorial=ALL-UNNAMED",
-    "--add-reads", "fr.fidorial.server=ALL-UNNAMED",
-    // Was a patch to adventure-api's module-info. Only compilation needs it: the release launcher runs the
-    // server on the class path, and the provider using it is registered through META-INF/services.
-    "--add-exports", "net.kyori.adventure.api/net.kyori.adventure.internal.properties=fr.fidorial.server"
+    "--add-reads", "fr.fidorial.server=ALL-UNNAMED"
   ],
   "extensions": {
     // `jpm run generate-registries` (from the root), see fidorial-registry-generator

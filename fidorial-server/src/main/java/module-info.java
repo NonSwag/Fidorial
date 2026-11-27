@@ -1,4 +1,3 @@
-import fr.euphyllia.fidorial.server.adventure.providers.AdventurePropertiesDefaultOverrideProviderImpl;
 import fr.euphyllia.fidorial.server.adventure.providers.ClickCallbackProviderImpl;
 import fr.euphyllia.fidorial.server.adventure.providers.ComponentLoggerProviderImpl;
 import fr.euphyllia.fidorial.server.adventure.providers.DataComponentValueConverterProviderImpl;
@@ -26,6 +25,7 @@ module fr.fidorial.server {
     requires io.netty.transport.unix.common;
     requires io.netty.transport;
     requires java.management;
+    // configurate-yaml uses java.sql.Date without requiring java.sql
     requires java.sql;
     requires net.kyori.adventure.api;
     requires net.kyori.adventure.key;
@@ -54,6 +54,7 @@ module fr.fidorial.server {
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
+    // logback.xml's %highlight converter, which logback instantiates reflectively
     opens fr.euphyllia.fidorial.server.console to ch.qos.logback.core;
     opens fr.euphyllia.fidorial.server.permission to com.google.gson;
     opens fr.euphyllia.fidorial.server.moderation to com.google.gson;
@@ -65,6 +66,4 @@ module fr.fidorial.server {
             with DataComponentValueConverterProviderImpl;
     provides net.kyori.adventure.text.event.ClickCallback.Provider with ClickCallbackProviderImpl;
     provides net.kyori.adventure.text.logger.slf4j.ComponentLoggerProvider with ComponentLoggerProviderImpl;
-    provides net.kyori.adventure.internal.properties.AdventureProperties.DefaultOverrideProvider
-            with AdventurePropertiesDefaultOverrideProviderImpl;
 }

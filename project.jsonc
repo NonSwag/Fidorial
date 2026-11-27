@@ -27,5 +27,9 @@
     "https://repo.opencollab.dev/maven-releases",
     "https://repo.opencollab.dev/maven-snapshots",
     "https://repo.faststats.dev/releases"
-  ]
+  ],
+  "extensions": {
+    "github:java-package-manager/jpm-format": "^0.7.1",
+    "github:java-package-manager/jpm-publish": "^0.3.0"
+  }
 }
