@@ -1,0 +1,5 @@
+// jpm-format's config (see https://github.com/java-package-manager/jpm-format#configuration)
+{
+  // Generated datasets (fidorial-registry-generator): left as they are written
+  "ignore": ["**/src/main/resources/fidorial-data/**"]
+}
