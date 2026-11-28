@@ -180,7 +180,7 @@
   "extensions": {
     "format": { "packages": {
       "dev.jpm:jpm-api": { "version": "0.17.0", "sha256": "84a29c15e7e318e9949268c5dd970b2411adf34d8b8e5b4bd50efdd771086b8f", "pom": "e96541c47c4265aada480003b5a51f0faec4edba01797f15f02dfe3e21445ce8", "repository": "https://repo.thenextlvl.net/releases/" },
-      "github:java-package-manager/jpm-format": { "version": "0.7.1", "tag": "0.7.1", "commit": "ab4386a68b2f7e4dc89dbbc46b0d1119e1b1e87d", "dependencies": { "dev.jpm:jpm-api": "compile" } }
+      "github:java-package-manager/jpm-format": { "version": "0.7.3", "tag": "0.7.3", "commit": "c4b316ef298636e0dd8970186e212bd9ed7bf2ab", "dependencies": { "dev.jpm:jpm-api": "compile" } }
     } },
     "publish": { "packages": {
       "dev.jpm:jpm-api": { "version": "0.12.1", "sha256": "02964c5126079d0780cb81f4d2aad7beb86806e82ac33a1f8f98e590b3548150", "pom": "52a9d2d150d7dd6861ec80a8de88afd31470ab97858afa51902823af54970f6f" },
