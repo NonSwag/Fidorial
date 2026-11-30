@@ -74,7 +74,8 @@
   "dev": {
     "com.github.spotbugs:spotbugs-annotations": "4.10.5",
     "org.jetbrains:annotations": "26.1.0",
-    "workspace:fidorial-annotation-processor": "*"
+    "workspace:fidorial-annotation-processor": "*",
+    "org.graalvm.sdk:nativeimage": "25.4.4.1.1"
   },
   "scripts": {
     "api-index": "../scripts/ApiPackageIndex.java",

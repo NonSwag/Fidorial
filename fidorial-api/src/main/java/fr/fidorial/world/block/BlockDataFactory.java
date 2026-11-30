@@ -32,6 +32,12 @@ final class BlockDataFactory {
     }
 
     private static MethodHandle define(final List<Class<?>> traits) {
+        // set by GraalVM to "runtime" in a native image, which cannot define classes: there, only the combinations
+        // generated while the image was built (the vanilla blocks, see the server's BlockDataFeature) exist
+        if ("runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"))) {
+            throw new UnsupportedOperationException("A native image cannot generate the block data class of " + traits
+                    + ": only the trait combinations of vanilla blocks are generated when the image is built");
+        }
         final Module module = BlockDataFactory.class.getModule();
         for (final Class<?> trait : traits) {
             Preconditions.checkArgument(trait.isInterface() && BlockData.class.isAssignableFrom(trait),

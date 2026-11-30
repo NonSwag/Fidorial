@@ -3221,31 +3221,25 @@
       "glob": "ch/qos/logback/core/logback-core-version.properties"
     },
     {
+      "glob": "codeofconduct/*"
+    },
+    {
       "glob": "com/sun/jna/linux-x86-64/libjnidispatch.so"
     },
     {
-      "glob": "fidorial-data/block_collision.json"
+      "glob": "datapacks"
     },
     {
-      "glob": "fidorial-data/block_items.json"
+      "glob": "datapacks/**"
     },
     {
-      "glob": "fidorial-data/block_mining.json"
-    },
-    {
-      "glob": "fidorial-data/block_support.json"
-    },
-    {
-      "glob": "fidorial-data/loot_tables.json"
-    },
-    {
-      "glob": "fidorial-data/recipes.json"
-    },
-    {
-      "glob": "fidorial-data/registries_dynamic.json"
+      "glob": "fidorial-data/*"
     },
     {
       "glob": "languages"
+    },
+    {
+      "glob": "languages/*"
     },
     {
       "glob": "logback-test.xml"

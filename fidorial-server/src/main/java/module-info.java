@@ -51,6 +51,8 @@ module fr.fidorial.server {
     requires fr.fidorial.bootstrap;
 
     requires static com.github.spotbugs.annotations;
+    // BlockDataFeature, only loaded by native-image
+    requires static org.graalvm.nativeimage;
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
