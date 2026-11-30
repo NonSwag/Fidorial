@@ -1,4 +1,3 @@
-//DEPS com.google.code.gson:gson:2.15.0
 import com.google.gson.JsonObject;
 
 import java.nio.file.Files;
@@ -16,21 +15,23 @@ import java.util.regex.Pattern;
  * (git-ignored), the libraries the server downloads before loading the plugin (was Gradle's
  * {@code fidorialLibrary} configuration).
  *
- * <p>The libraries are the keys listed in the manifest under {@code "extensions": { "fidorial": { "libraries": [...] } }},
+ * <p>The libraries are the keys listed in the module's {@code fidorial.jsonc} under {@code "libraries": [...]},
  * declared as {@code dev} dependencies. Their graph (compile and runtime edges, honouring exclusions) comes from
- * {@code jpm info --json --classpath} and is checksummed here, at build time, so the server never needs a Maven
+ * jpm's protocol ({@code jpm api}, see JpmInfo) and is checksummed here, at build time, so the server never needs a Maven
  * resolver at runtime — and so a plugin's dependency set is the same on every machine that loads it.
  *
- * <p>A plugin's runtime classpath is usually empty, so Gson comes from the {@code //DEPS} line above.
+ * <p>A plugin's runtime classpath is usually empty, so Gson comes from the script's own {@code "dependencies"} in
+ * the plugin's {@code project.jsonc}.
  */
 public final class PluginLibraries {
 
     public static void main(final String[] args) throws Exception {
         final Path module = Path.of(System.getenv("JPM_MODULE_DIR"));
-        final String manifest = Files.readString(Path.of(System.getenv("JPM_MANIFEST")));
+        final Path settings = module.resolve("fidorial.jsonc");
+        final String manifest = Files.isRegularFile(settings) ? Files.readString(settings) : "";
 
         final List<JpmInfo.Root> roots = new ArrayList<>();
-        final Matcher list = Pattern.compile("\"fidorial\"\\s*:\\s*\\{[^}]*?\"libraries\"\\s*:\\s*\\[([^\\]]*)\\]", Pattern.DOTALL)
+        final Matcher list = Pattern.compile("\"libraries\"\\s*:\\s*\\[([^\\]]*)\\]", Pattern.DOTALL)
                 .matcher(manifest.replaceAll("//[^\n]*", ""));
         if (list.find()) {
             final Matcher key = Pattern.compile("\"([^\"]+)\"").matcher(list.group(1));
@@ -47,14 +48,14 @@ public final class PluginLibraries {
                         + System.getenv("JPM_NAME") + "; declare it in \"dev\" and run jpm install");
             }
         }
-        final List<String> closure = JpmInfo.closure(packages, roots, Set.of("compile", "runtime"));
+        final List<String> closure = JpmInfo.closure(packages, roots);
 
         final Set<String> lines = new TreeSet<>();
         for (final String id : closure) {
             final JsonObject p = packages.get(id);
             final String coordinates = JpmInfo.coordinates(p).orElseThrow(() -> new IllegalStateException(id
                     + " is not a plain Maven package; the server can only download Maven jars"));
-            if (p.has("classifier")) {
+            if (id.split(":").length > 2) {
                 throw new IllegalStateException(id + " has a classifier; the server can only download plain Maven jars");
             }
             final Path jar = JpmInfo.jars(p).getFirst();

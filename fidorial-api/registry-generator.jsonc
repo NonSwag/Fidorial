@@ -1,0 +1,11 @@
+// fidorial-registry-generator's settings for this module: `jpm run generate-registries` (from the root)
+{
+  // "--server" additionally dumps the vanilla tag files the dataset is built from.
+  "dataGeneratorArguments": ["--reports", "--server"],
+  // registries_dynamic.json goes to fidorial-server, its only reader
+  "registriesDatasetDirectory": "../fidorial-server/src/main/resources/fidorial-data",
+  // FrozenRegistries is generated once, in fidorial-server, where the runtime reads it.
+  "frozenRegistries": [],
+  "generateBlockProperties": true,
+  "blockPackage": "fr.fidorial.world.block"
+}

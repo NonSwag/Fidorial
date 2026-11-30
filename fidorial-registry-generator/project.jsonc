@@ -1,5 +1,5 @@
 // Generates the registry sources and datasets of fidorial-api and fidorial-server from Mojang's data generator
-// and PrismarineJS minecraft-data. Each of them configures it in "extensions": { "registry-generator": ... }.
+// and PrismarineJS minecraft-data. Each of them configures it in its registry-generator.jsonc.
 // From the root: `jpm run generate-registries`. Here: `jpm start -- ../fidorial-api` (or any module directory).
 // Isolated, like fidorial-build-tools: its dependencies never move the server's.
 {

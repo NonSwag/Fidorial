@@ -23,8 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What to generate for one module: the {@code "extensions": { "registry-generator": { ... } }} block of its
- * {@code project.jsonc} (was the {@code fidorialRegistryGenerator { }} block of its Gradle build), with the
+ * What to generate for one module: its {@code registry-generator.jsonc}, next to its {@code project.jsonc} (was the {@code fidorialRegistryGenerator { }} block of its Gradle build), with the
  * defaults the Gradle plugin had. Paths are relative to the module.
  *
  * @param module                      the module directory
@@ -90,17 +89,15 @@ public record Settings(
         Path blockItemsDataset,
         Path worldgenDataset) {
 
-    public static final String EXTENSION = "registry-generator";
+    public static final String SETTINGS_FILE = "registry-generator.jsonc";
 
     /** Reads the settings of the module in {@code module}. */
     public static Settings read(final Path module) throws IOException {
-        final Path manifest = module.resolve("project.jsonc");
-        final JsonObject root = parseJsonc(manifest);
-        final JsonObject extensions = root.has("extensions") ? root.getAsJsonObject("extensions") : new JsonObject();
-        if (!extensions.has(EXTENSION)) {
-            throw new IllegalArgumentException(manifest + " has no \"extensions\": { \"" + EXTENSION + "\": { ... } }");
+        final Path file = module.resolve(SETTINGS_FILE);
+        if (!Files.isRegularFile(file)) {
+            throw new IllegalArgumentException(module + " has no " + SETTINGS_FILE);
         }
-        final JsonObject c = extensions.getAsJsonObject(EXTENSION);
+        final JsonObject c = parseJsonc(file);
 
         final String generatedPackage = string(c, "generatedPackage", "fr.fidorial.registry");
         final String keysPackage = string(c, "registryKeysPackage", generatedPackage + ".keys");

@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Regenerates the registry sources and datasets of the modules given as arguments (their directories),
- * from the {@code "registry-generator"} settings in their {@code project.jsonc}. From the workspace root:
+ * from the settings in their {@code registry-generator.jsonc}. From the workspace root:
  * {@code jpm run generate-registries}, which runs it for fidorial-api and fidorial-server.
  */
 public final class Main {

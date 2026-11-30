@@ -17,6 +17,10 @@ import java.nio.file.Path;
 import static fr.euphyllia.fidorial.server.VersionConstants.FIDORIAL_VERSION;
 import static fr.euphyllia.fidorial.server.VersionConstants.MINECRAFT_VERSION_ID;
 
+/**
+ * The FastStats context of the server: Fidorial's logger, configuration and default metrics data on
+ * {@link SimpleContext.Builder}.
+ */
 final class FidorialFastStats {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("FastStats");

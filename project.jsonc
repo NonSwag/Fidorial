@@ -37,7 +37,7 @@
     "https://repo.faststats.dev/releases"
   ],
   "extensions": {
-    "github:java-package-manager/jpm-format": "^0.7.1",
-    "github:java-package-manager/jpm-publish": "^0.3.0"
+    "github:java-package-manager/jpm-format": "^0.8.1",
+    "github:java-package-manager/jpm-publish": "^0.4.0"
   }
 }

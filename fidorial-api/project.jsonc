@@ -28,30 +28,5 @@
   "dev": {
     "workspace:fidorial-annotation-processor": "*"
   },
-  "javacArgs": ["--add-reads", "fr.fidorial=ALL-UNNAMED"],
-  "extensions": {
-    // `jpm publish euphyllia --module fidorial-api` (jpm-publish), with JPM_PUBLISH_EUPHYLLIA_USERNAME/_PASSWORD
-    "publish": {
-      "repositories": {
-        "euphyllia": {
-          "url": "https://repo.euphyllia.moe/repository/maven-releases/",
-          "snapshots": "https://repo.euphyllia.moe/repository/maven-snapshots/"
-        }
-      },
-      "developers": [ { "name": "Euphyllia Bierque" } ],
-      "scm": "https://github.com/Euphillya/Fidorial",
-      "javadoc": true
-    },
-    // `jpm run generate-registries` (from the root), see fidorial-registry-generator
-    "registry-generator": {
-      // "--server" additionally dumps the vanilla tag files the dataset is built from.
-      "dataGeneratorArguments": ["--reports", "--server"],
-      // registries_dynamic.json goes to fidorial-server, its only reader
-      "registriesDatasetDirectory": "../fidorial-server/src/main/resources/fidorial-data",
-      // FrozenRegistries is generated once, in fidorial-server, where the runtime reads it.
-      "frozenRegistries": [],
-      "generateBlockProperties": true,
-      "blockPackage": "fr.fidorial.world.block"
-    }
-  }
+  "javacArgs": ["--add-reads", "fr.fidorial=ALL-UNNAMED"]
 }

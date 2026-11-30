@@ -107,43 +107,5 @@
   "javacArgs": [
     "--add-reads", "fr.fidorial=ALL-UNNAMED",
     "--add-reads", "fr.fidorial.server=ALL-UNNAMED"
-  ],
-  "extensions": {
-    // `jpm run generate-registries` (from the root), see fidorial-registry-generator
-    "registry-generator": {
-      "prismarineMinecraftData": "26.4-pre-2",
-      "prismarineDataRepository": "Fidorial/minecraft-data", // PrismarineJS/minecraft-data
-      "prismarineDataRef": "ver/26.4-pre-2", // master
-      "generatedPackage": "fr.euphyllia.fidorial.server",
-      "registryDataPackage": "fr.euphyllia.fidorial.server.registry.data",
-      "registryKeysPackage": "fr.euphyllia.fidorial.server.registry.keys",
-      "dataGeneratorArguments": ["--reports", "--server"],
-      "recipesDataset": "src/main/resources/fidorial-data/recipes.json",
-      "lootTablesDataset": "src/main/resources/fidorial-data/loot_tables.json",
-      "blockMiningDataset": "src/main/resources/fidorial-data/block_mining.json",
-      "itemCombatDataset": "src/main/resources/fidorial-data/item_combat.json",
-      "blockSupportDataset": "src/main/resources/fidorial-data/block_support.json",
-      "blockCollisionDataset": "src/main/resources/fidorial-data/block_collision.json",
-      "blockItemsDataset": "src/main/resources/fidorial-data/block_items.json",
-      "worldgenDataset": "src/main/resources/fidorial-data/worldgen.json",
-      "registries": {
-        "minecraft:command_argument_type": "ArgumentType",
-        "minecraft:command_suggestion_type": "SuggestionType",
-        "minecraft:entity_type": "EntityType"
-      },
-      "protocolIdRegistries": [
-        "minecraft:command_argument_type",
-        "minecraft:command_suggestion_type",
-        "minecraft:entity_type"
-      ],
-      "registryValuesPackage": "fr.euphyllia.fidorial.server.registry.data",
-      "generateRegistryKey": false,
-      "generatePacketCatalogs": true,
-      "generateBlockStates": true,
-      "blockPackage": "fr.fidorial.world.block",
-      "blockTypeKeysPackage": "fr.fidorial.registry.keys",
-      "itemKeysPackage": "fr.fidorial.registry.keys",
-      "blockEntityTypeKeysPackage": "fr.fidorial.registry.keys"
-    }
-  }
+  ]
 }

@@ -27,7 +27,7 @@ public final class ApiPackageIndex {
 
         // fidorial-api's own packages, read from its sources so the index does not need it built first
         // (javac writes one class, at least package-info, for every package with a source file)
-        for (final com.google.gson.JsonElement dir : api.getAsJsonArray("sourceDirs")) {
+        for (final com.google.gson.JsonElement dir : api.getAsJsonObject("folders").getAsJsonArray("sources")) {
             final Path sources = Path.of(dir.getAsString());
             if (!Files.isDirectory(sources)) {
                 continue;
