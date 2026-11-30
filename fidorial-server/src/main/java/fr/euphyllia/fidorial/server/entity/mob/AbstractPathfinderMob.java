@@ -2,45 +2,62 @@ package fr.euphyllia.fidorial.server.entity.mob;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
+import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.ai.Navigation;
 import fr.euphyllia.fidorial.server.entity.ai.goal.NearestAttackableTargetGoal;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAnimatePacket;
+import fr.euphyllia.fidorial.server.events.mob.MobConvertEventImpl;
+import fr.euphyllia.fidorial.server.events.mob.MobTeleportEventImpl;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityEventPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSwingAnimationPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
-import fr.fidorial.combat.DamageSource;
+import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockStepping;
+import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.effect.MobEffectInstance;
+import fr.fidorial.event.mob.MobConvertEvent;
+import fr.fidorial.item.component.SwingAnimation;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
+import fr.fidorial.world.ChunkPos;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public abstract class AbstractPathfinderMob extends AbstractMovingMob {
 
     private static final double GRAVITY = 0.08;
     private static final double VERTICAL_DRAG = 0.98;
     /**
-     * What is left of the horizontal speed of a mob after a tick on the ground: the
-     * slipperiness of an ordinary block, {@code 0.6}, times {@code 0.91}.
+     * What is left of the horizontal speed of a mob after a tick on the ground, before the air
+     * drag: the slipperiness of an ordinary block.
      */
-    private static final double GROUND_FRICTION = 0.6 * 0.91;
+    private static final double GROUND_SLIPPERINESS = 0.6;
     private static final double AIR_FRICTION = 0.91;
     /**
-     * How much a mob accelerates in the air and in water for a full input.
+     * How much a mob accelerates in the air and in water or lava for a full input.
      */
     private static final double AIR_ACCELERATION = 0.02;
-    private static final double WATER_ACCELERATION = 0.02;
+    private static final double FLUID_ACCELERATION = 0.02;
     private static final double WATER_DRAG = 0.8;
+    /**
+     * What is left of the speed of a mob after a tick in lava; in lava too shallow to swim in, it
+     * keeps more of its vertical speed.
+     */
+    private static final double LAVA_DRAG = 0.5;
+    private static final double SHALLOW_LAVA_VERTICAL_DRAG = 0.8;
     /**
      * Vanilla scales the input of a living entity by this factor every tick.
      */
     private static final double INPUT_SCALE = 0.98;
     private static final double JUMP_VELOCITY = 0.42;
     private static final double SWIM_UP_VELOCITY = 0.04;
-    private static final double LEAVE_WATER_VELOCITY = 0.3;
+    private static final double LEAVE_FLUID_VELOCITY = 0.3;
 
     /**
      * How a mob that swims moves: it drifts up by {@code SWIM_LIFT} a tick when it rises, gains an
@@ -54,6 +71,12 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     private static final double SWIM_ACCELERATION = 0.01;
     private static final double SWIM_DRAG = 0.9;
     private static final int JUMP_DELAY_TICKS = 10;
+    /**
+     * On a ladder or up a wall a mob moves at most this fast across and down, and goes up at
+     * {@code CLIMB_UP_VELOCITY} before gravity while it pushes against the wall.
+     */
+    private static final double CLIMB_SPEED = 0.15;
+    private static final double CLIMB_UP_VELOCITY = 0.2;
     private static final double MAX_FALL_SPEED = 3.0;
     private static final double MIN_VELOCITY = 0.003;
     /**
@@ -80,17 +103,26 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     private static final double DEFAULT_TARGET_WIDTH = 0.6;
     private static final double DEFAULT_TARGET_HEIGHT = 1.8;
     private static final double SNEAKING_PLAYER_HEIGHT = 1.5;
+    /**
+     * The entity event that shows the particles of a teleport.
+     */
+    private static final byte ENTITY_EVENT_TELEPORT = 46;
 
     protected final Navigation navigation;
 
     private double stepDistance;
     private double swimSpeed;
     private int jumpDelay;
+    /**
+     * How fast this mob moves the way it faces this tick, with no path to follow.
+     */
+    private double forwardSpeed;
+    private boolean horizontalCollision;
 
     protected AbstractPathfinderMob(final int entityId, final UUID uuid, final EntityType type,
                                     final Location location, final float maxHealth) {
         super(entityId, uuid, type, location, maxHealth);
-        this.navigation = new Navigation(serverWorld());
+        this.navigation = new Navigation(serverWorld(), this::halfWidth);
     }
 
     @Override
@@ -129,8 +161,10 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         tickNoActionTime(currentTick);
         tickAmbientSound();
         setMoveSpeed(0.0);
+        forwardSpeed = 0.0;
         goals.tick();
         tickBehaviours(currentTick);
+        tickMoveControl();
 
         final Location before = location();
         applyPhysics();
@@ -147,12 +181,12 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
 
     /**
      * {@return {@code true} if this mob goes after the nearest player without any goal asking for
-     * it}, as mobs did before they had goals to pick their target. A mob that picks its targets as
-     * Vanilla does, with {@link NearestAttackableTargetGoal}
-     * and the like, answers {@code false}.
+     * it}: within its follow range, and after whoever hits it. Only the mobs plugins define do; the
+     * others pick their targets with goals, {@link NearestAttackableTargetGoal} and the like, or
+     * have none.
      */
     public boolean picksPlayersByItself() {
-        return true;
+        return false;
     }
 
     /**
@@ -165,7 +199,7 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         final double reach = halfWidth() + MELEE_REACH + halfWidthOf(entity);
         return Math.abs(self.x() - other.x()) < reach
                 && Math.abs(self.z() - other.z()) < reach
-                && self.y() < other.y() + heightOf(entity)
+                && self.y() < other.y() + boxHeightOf(entity)
                 && other.y() < self.y() + height();
     }
 
@@ -175,15 +209,14 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
      * @return {@code true} if the entity was hurt
      */
     public boolean attack(final AbstractLivingEntity target) {
-        final float damage = attackDamage();
-        return damage > 0f && server().entities().combat().damage(target, DamageSource.mobAttack(this), damage);
+        return server().entities().combat().attack(this, target);
     }
 
     /**
-     * Shows this mob swinging its main hand.
+     * Shows this mob swinging its main hand, with the plain swing of an empty hand.
      */
     public final void swingMainHand() {
-        sendToTrackers(new ClientboundAnimatePacket(entityId(), ClientboundAnimatePacket.SWING_MAIN_HAND));
+        sendToTrackers(new ClientboundSwingAnimationPacket(entityId(), true, SwingAnimation.DEFAULT));
     }
 
     /**
@@ -193,7 +226,10 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         return entity instanceof final AbstractMovingMob mob ? mob.width() / 2.0 : DEFAULT_TARGET_WIDTH / 2.0;
     }
 
-    private static double heightOf(final AbstractLivingEntity entity) {
+    /**
+     * {@return the height of the box of a living entity}
+     */
+    public static double boxHeightOf(final AbstractLivingEntity entity) {
         return switch (entity) {
             case final AbstractMovingMob mob -> mob.height();
             case final ServerPlayer player -> player.isSneaking() ? SNEAKING_PLAYER_HEIGHT : DEFAULT_TARGET_HEIGHT;
@@ -285,6 +321,7 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
             justification = "Exact floating-point comparison is intentional."
     )
     private void applyPhysics() {
+        driftWithCurrents();
         final Location current = location();
         final double x = current.x();
         final double y = current.y();
@@ -292,6 +329,9 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
 
         final double waterDepth = waterHeight();
         final boolean inWater = waterDepth > 0.0;
+        // water wins over lava when a mob touches both
+        final double lavaDepth = inWater ? 0.0 : lavaHeight();
+        final boolean inLava = lavaDepth > 0.0;
         final boolean swimming = inWater && wantsToSwim();
         navigation.tick(x, y, z, swimming);
 
@@ -305,7 +345,8 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         float yaw = yaw();
         boolean onGround = onGround();
         final boolean wasOnGround = onGround;
-        final boolean canSwimUp = inWater && waterDepth > (onGround ? swimThreshold() : 0.0);
+        final double fluidJumpThreshold = onGround ? swimThreshold() : 0.0;
+        final boolean canSwimUp = (inWater && waterDepth > fluidJumpThreshold) || (inLava && lavaDepth > fluidJumpThreshold);
         final boolean wasFalling = velocityY <= 0.0;
 
         if (jumpDelay > 0) {
@@ -313,8 +354,10 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         }
 
         // a goal that sets the speed every tick wins over the speed asked along the path
-        final double speed = moveSpeed() > 0.0 ? moveSpeed() : navigation.speed();
-        final var waypoint = navigation.currentWaypoint();
+        final double speed = moveSpeed() > 0.0 ? moveSpeed() : navigation.headingSpeed();
+        final var waypoint = navigation.heading();
+        // a mob that hops around moves the way it faces, with no path
+        final boolean forward = waypoint == null && forwardSpeed > 0.0;
         boolean walking = false;
         if (swimming) {
             if (risesWhileSwimming()) {
@@ -353,24 +396,34 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
                     yaw = rotateTowards(yaw, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0f, MAX_TURN);
                     walking = true;
                 }
+            } else if (forward) {
+                walking = true;
             }
         }
 
         if (consumeJumpRequest()) {
             if (canSwimUp) {
-                velocityY += SWIM_UP_VELOCITY;
+                velocityY = swimUpVelocity(velocityY, inLava);
             } else if (onGround && jumpDelay == 0) {
-                velocityY = Math.max(JUMP_VELOCITY, velocityY);
+                velocityY = Math.max(jumpVelocity(), velocityY);
                 jumpDelay = JUMP_DELAY_TICKS;
             }
         }
 
         if (walking) {
-            final double push = inWater ? WATER_ACCELERATION : onGround ? speed : AIR_ACCELERATION;
-            final double acceleration = push * Math.min(1.0, speed * INPUT_SCALE);
+            final double walkSpeed = forward ? forwardSpeed : speed;
+            final double push = inWater || inLava ? FLUID_ACCELERATION : onGround ? walkSpeed : AIR_ACCELERATION;
+            final double acceleration = push * Math.min(1.0, walkSpeed * INPUT_SCALE);
             final double radians = Math.toRadians(yaw);
             velocityX -= Math.sin(radians) * acceleration;
             velocityZ += Math.cos(radians) * acceleration;
+        }
+
+        if (!inWater && !inLava && onClimbable(x, y, z)) {
+            // on a ladder or up a wall a mob moves slowly across and slides down slowly
+            velocityX = Math.clamp(velocityX, -CLIMB_SPEED, CLIMB_SPEED);
+            velocityZ = Math.clamp(velocityZ, -CLIMB_SPEED, CLIMB_SPEED);
+            velocityY = Math.max(velocityY, -CLIMB_SPEED);
         }
 
         if (velocityY < 0.0 && !onGround) {
@@ -384,10 +437,13 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         if ((blockedX || blockedZ) && walking && velocityY <= 0.0) {
             if (canSwimUp) {
                 // too high a bank to step onto: swim up along it
-                velocityY += SWIM_UP_VELOCITY;
-            } else if (onGround && jumpDelay == 0 && !isBoxBlocked(x, y + 1.0, z)) {
-                // too high a block to step onto: jump onto it, if there is room above
-                velocityY = JUMP_VELOCITY;
+                velocityY = swimUpVelocity(velocityY, inLava);
+            } else if (onGround && jumpDelay == 0 && waypoint != null && waypoint.y() > y
+                    && !isBoxBlocked(x, y + 1.0, z)) {
+                // too high a block to step onto: jump onto it, if there is room above. Only on the
+                // way up: against the corner of a wall at its own height, a mob slides along it
+                // rather than hopping on the spot
+                velocityY = jumpVelocity();
                 jumpDelay = JUMP_DELAY_TICKS;
                 moved = collide(x, y, z, velocityX, velocityY, velocityZ, stepHeight(), onGround);
                 blockedX = isBlocked(moved.x(), velocityX);
@@ -395,12 +451,13 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
             }
         }
         final boolean blockedHorizontally = blockedX || blockedZ;
-        if (blockedX) velocityX = 0.0;
-        if (blockedZ) velocityZ = 0.0;
+        final double restitution = bounciness();
+        if (blockedX) velocityX = restitution > 0.0 ? -velocityX * restitution : 0.0;
+        if (blockedZ) velocityZ = restitution > 0.0 ? -velocityZ * restitution : 0.0;
 
         if (moved.y() != velocityY) {
             onGround = velocityY < 0.0;
-            velocityY = 0.0;
+            velocityY = bounceBack(velocityY, moved.y(), onGround, restitution);
         } else {
             onGround = false;
         }
@@ -408,6 +465,12 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         final double newX = x + moved.x();
         final double newY = y + moved.y();
         final double newZ = z + moved.z();
+
+        horizontalCollision = blockedHorizontally;
+        if (blockedHorizontally && !inLava && onClimbable(newX, newY, newZ)) {
+            // against a wall it may climb, a mob goes up
+            velocityY = CLIMB_UP_VELOCITY;
+        }
 
         if (swimming && waterDepth > eyeHeight()) {
             // under water, a mob that swims neither sinks nor floats: it only slows down
@@ -418,19 +481,28 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
             velocityX *= WATER_DRAG;
             velocityY *= WATER_DRAG;
             velocityZ *= WATER_DRAG;
-            // as in Vanilla, water pulls down with a sixteenth of the gravity, and sinking settles
-            if (wasFalling && Math.abs(velocityY - 0.005) >= 0.003 && Math.abs(velocityY - GRAVITY / 16.0) < 0.003) {
-                velocityY = -0.003;
-            } else {
-                velocityY -= GRAVITY / 16.0;
-            }
+            velocityY = sinkInFluid(velocityY, wasFalling) + liftInFluid(waterDepth);
             if (blockedHorizontally && !isBoxBlocked(newX + velocityX, y + 0.6, newZ + velocityZ)) {
                 // against a bank it can climb: hop out of the water
-                velocityY = LEAVE_WATER_VELOCITY;
+                velocityY = LEAVE_FLUID_VELOCITY;
+            }
+        } else if (inLava) {
+            velocityX *= LAVA_DRAG;
+            velocityZ *= LAVA_DRAG;
+            if (lavaDepth > swimThreshold()) {
+                velocityY *= LAVA_DRAG;
+            } else {
+                velocityY = sinkInFluid(velocityY * SHALLOW_LAVA_VERTICAL_DRAG, wasFalling);
+            }
+            velocityY -= GRAVITY / 4.0;
+            velocityY += liftInFluid(lavaDepth);
+            if (blockedHorizontally && !isBoxBlocked(newX + velocityX, y + 0.6, newZ + velocityZ)) {
+                velocityY = LEAVE_FLUID_VELOCITY;
             }
         } else {
-            velocityY = (velocityY - GRAVITY) * VERTICAL_DRAG;
-            final double friction = wasOnGround ? GROUND_FRICTION : AIR_FRICTION;
+            final double airDrag = modifiedFriction(AIR_FRICTION, airDragModifier());
+            velocityY = (velocityY - GRAVITY) * verticalDrag(airDrag);
+            final double friction = wasOnGround ? modifiedFriction(GROUND_SLIPPERINESS, frictionModifier()) * airDrag : airDrag;
             velocityX *= friction;
             velocityZ *= friction;
         }
@@ -451,6 +523,9 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         setVelocity(velocityX, velocityY, velocityZ);
         setOnGround(onGround);
         setYaw(yaw);
+        if (onGround && !isDead()) {
+            BlockStepping.walkedOn(serverWorld(), this, collisionShapes(), newX, newY, newZ, halfWidth(), height());
+        }
         if (!isDead()) {
             tickLookControl(waypoint != null, walked * walked > 2.5E-7);
         }
@@ -459,6 +534,116 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
                 || yaw() != current.yaw() || pitch() != current.pitch()) {
             setLocation(current.with(newX, newY, newZ, yaw(), pitch()));
         }
+        riseWithBubbles();
+    }
+
+    /**
+     * {@return the vertical speed of a mob once it hit the ground or a ceiling}: none, unless it
+     * bounces; then it goes back the other way, minus what it lost to gravity and drag over the part
+     * of the tick it moved
+     *
+     * @param velocityY   how fast it went up or down
+     * @param movedY      how far it went before it hit
+     * @param landed      {@code true} if it hit the ground
+     * @param restitution how much of its speed it keeps when it bounces
+     */
+    private double bounceBack(final double velocityY, final double movedY, final boolean landed, final double restitution) {
+        // a mob that falls no faster than the gravity pulls it settles on the ground
+        if (restitution <= 0.0 || (landed && -velocityY <= GRAVITY)) {
+            return 0.0;
+        }
+        final double portion = movedY / velocityY;
+        final double gravityCompensation = portion * GRAVITY;
+        final double drag = 1.0 + portion * (verticalDrag(modifiedFriction(AIR_FRICTION, airDragModifier())) - 1.0);
+        return (gravityCompensation - velocityY) * drag * restitution;
+    }
+
+    /**
+     * {@return what is left of the vertical speed of this mob after a tick in the air}
+     *
+     * @param airDrag what is left of its horizontal speed
+     */
+    private double verticalDrag(final double airDrag) {
+        return omnidirectionalAirMover() ? airDrag : modifiedFriction(VERTICAL_DRAG, airDragModifier());
+    }
+
+    /**
+     * {@return a friction once a modifier changed how much speed it takes}: {@code 1} keeps it,
+     * {@code 0} takes none, {@code 2} twice as much
+     */
+    private static double modifiedFriction(final double friction, final double modifier) {
+        return modifier == 1.0 ? friction : Math.clamp(1.0 - (1.0 - friction) * modifier, 0.0, 1.0);
+    }
+
+    /**
+     * {@return how much of the speed the slipperiness of the ground takes from this mob}: {@code 1}
+     * for all of it
+     */
+    protected double frictionModifier() {
+        return 1.0;
+    }
+
+    /**
+     * {@return how much of the speed the air takes from this mob}: {@code 1} for all of it
+     */
+    protected double airDragModifier() {
+        return 1.0;
+    }
+
+    /**
+     * {@return {@code true} if the air slows this mob down as much up and down as across}, as it
+     * slows a ball
+     */
+    protected boolean omnidirectionalAirMover() {
+        return false;
+    }
+
+    /**
+     * {@return how much of its speed this mob keeps when it bounces off a block}: none for most
+     */
+    protected double bounciness() {
+        return 0.0;
+    }
+
+    /**
+     * {@return how much faster this mob goes up each tick in a fluid that it does not swim in}:
+     * nothing for most, a little for one that floats
+     *
+     * @param depth how deep in the fluid this mob is
+     */
+    protected double liftInFluid(final double depth) {
+        return 0.0;
+    }
+
+    /**
+     * {@return the vertical speed of a mob in a fluid once the fluid pulled it down with a sixteenth
+     * of the gravity}; a mob that was already sinking that slowly settles at {@code -0.003}
+     */
+    private static double sinkInFluid(final double velocityY, final boolean wasFalling) {
+        if (wasFalling && Math.abs(velocityY - 0.005) >= 0.003 && Math.abs(velocityY - GRAVITY / 16.0) < 0.003) {
+            return -0.003;
+        }
+        return velocityY - GRAVITY / 16.0;
+    }
+
+    /**
+     * {@return {@code true} if this mob climbs where it stands}: as any living entity, in a block of
+     * the {@code climbable} tag such as a ladder or vines
+     *
+     * @param x where the mob stands
+     * @param y where the mob stands
+     * @param z where the mob stands
+     */
+    protected boolean onClimbable(final double x, final double y, final double z) {
+        final BlockState state = BlockView.blockAt(serverWorld(), (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+        return state != null && state.isTagged(BlockTypeTagKeys.CLIMBABLE);
+    }
+
+    /**
+     * {@return {@code true} if a block stopped this mob across during its last move}
+     */
+    protected final boolean horizontalCollision() {
+        return horizontalCollision;
     }
 
     /**
@@ -494,13 +679,14 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     }
 
     /**
-     * Turns this mob into another, as vanilla converts a mob: the new one takes its place with its
-     * speed, its fire, its effects, its age if both grow up, and whether a player hit it; it starts
-     * at full health. This mob is gone afterwards.
+     * Turns this mob into another, once the plugins agreed through a {@link MobConvertEvent}: the
+     * new one takes its place with its speed, its fire, its effects, its age if both grow up, and
+     * whether a player hit it; it starts at full health. This mob is gone afterwards.
      *
      * @param replacement the new mob, created where this one stands and not yet in the world
+     * @return {@code false} if a plugin kept this mob as it is
      */
-    protected final void convertTo(final AbstractPathfinderMob replacement) {
+    protected final boolean convertTo(final AbstractPathfinderMob replacement) {
         replacement.setVelocity(velocityX(), velocityY(), velocityZ());
         replacement.setOnGround(onGround());
         replacement.setFireTicks(fireTicks());
@@ -513,6 +699,9 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         if (this instanceof final AbstractAgeableMob from && replacement instanceof final AbstractAgeableMob to) {
             to.copyAgeFrom(from);
         }
+        if (server().events().post(new MobConvertEventImpl(this, replacement)).isCancelled()) {
+            return false;
+        }
         world().scheduler().execute(world().key(), location().chunk(), () -> {
             server().entities().spawn(replacement);
             for (final MobEffectInstance effect : activeEffects()) {
@@ -520,6 +709,7 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
             }
             server().entities().despawn(this);
         });
+        return true;
     }
 
     /**
@@ -549,5 +739,117 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     }
 
     protected void onStep() {
+    }
+
+    /**
+     * {@return how fast this mob goes up when it jumps off the ground}
+     */
+    protected double jumpVelocity() {
+        return JUMP_VELOCITY;
+    }
+
+    /**
+     * {@return how fast this mob goes up after a jump in a fluid deep enough to swim in}: a little
+     * faster each tick it keeps jumping
+     *
+     * @param velocityY how fast it went up before
+     * @param inLava    {@code true} in lava, {@code false} in water
+     */
+    protected double swimUpVelocity(final double velocityY, final boolean inLava) {
+        return velocityY + SWIM_UP_VELOCITY;
+    }
+
+    /**
+     * Moves this mob the way it faces this tick, as fast as given, when it follows no path; set
+     * again every tick, from {@link #tickMoveControl()}, by the mobs that do not walk along paths.
+     *
+     * @param speed how fast, {@code 0} to stand still
+     */
+    protected final void setForwardSpeed(final double speed) {
+        this.forwardSpeed = speed;
+    }
+
+    /**
+     * Called every tick once the goals had their say and before this mob moves: a mob that moves on
+     * its own, rather than along paths, turns and sets its {@linkplain #setForwardSpeed forward speed}
+     * here.
+     */
+    protected void tickMoveControl() {
+    }
+
+    /**
+     * Tries to teleport this mob to a point: it lands on the first block below the point an entity
+     * may teleport onto, in the column of the point, as long as that block is not one it avoids,
+     * and the room it would take up there holds no block it avoids, no fluid, and nothing it would
+     * bump into. The point has to be in a chunk the current thread owns.
+     *
+     * @param showParticles {@code true} to show the particles of a teleport where it lands
+     * @param avoids        the blocks this mob does not teleport onto, nor into
+     * @return {@code true} if this mob teleported
+     */
+    public final boolean randomTeleport(final double x, final double y, final double z, final boolean showParticles,
+                                        final Predicate<BlockState> avoids) {
+        final ServerWorld world = serverWorld();
+        final int blockX = (int) Math.floor(x);
+        final int blockZ = (int) Math.floor(z);
+        if (world.loadedColumn(blockX >> 4, blockZ >> 4) == null
+                || !server().workers().regionizer().isOwnedByCurrentThread(world.key(), new ChunkPos(blockX >> 4, blockZ >> 4))) {
+            return false;
+        }
+        double landingY = y;
+        for (int blockY = (int) Math.floor(y) - 1; blockY >= world.minY(); blockY--) {
+            final BlockState ground = BlockView.blockAt(world, blockX, blockY, blockZ);
+            if (ground != null && BlockView.isTagged(BlockTypeTagKeys.ENTITIES_CAN_TELEPORT_TO, ground)) {
+                return teleportOnto(ground, x, landingY, z, showParticles, avoids);
+            }
+            landingY--;
+        }
+        return false;
+    }
+
+    /**
+     * {@return {@code true} if this mob may teleport to a point}, once the room there is clear; any
+     * point is fine but for the mobs that avoid some
+     */
+    protected boolean canRandomlyTeleportTo(final double x, final double y, final double z) {
+        return true;
+    }
+
+    private boolean teleportOnto(final BlockState ground, final double x, final double y, final double z,
+                                 final boolean showParticles, final Predicate<BlockState> avoids) {
+        if (avoids.test(ground) || isBoxBlocked(x, y, z) || boxHolds(x, y, z, avoids)
+                || !canRandomlyTeleportTo(x, y, z)) {
+            return false;
+        }
+        final Location from = location();
+        if (server().events().post(new MobTeleportEventImpl(this, from, from.with(x, y, z))).isCancelled()) {
+            return false;
+        }
+        teleportTo(x, y, z);
+        if (showParticles) {
+            sendToTrackers(new ClientboundEntityEventPacket(entityId(), ENTITY_EVENT_TELEPORT));
+        }
+        navigation.stop();
+        return true;
+    }
+
+    /**
+     * {@return {@code true} if the room this mob would take up at a point holds a fluid or a block it
+     * avoids}
+     */
+    private boolean boxHolds(final double x, final double y, final double z, final Predicate<BlockState> avoids) {
+        final ServerWorld world = serverWorld();
+        final double half = halfWidth();
+        for (int bx = (int) Math.floor(x - half); bx < (int) Math.ceil(x + half); bx++) {
+            for (int by = (int) Math.floor(y); by < (int) Math.ceil(y + height()); by++) {
+                for (int bz = (int) Math.floor(z - half); bz < (int) Math.ceil(z + half); bz++) {
+                    final BlockState state = BlockView.blockAt(world, bx, by, bz);
+                    if (state == null || state.isFluid() || avoids.test(state)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

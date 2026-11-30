@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.entity.ai.GoalSelector;
 import fr.euphyllia.fidorial.server.entity.mob.monster.LocalDifficulty;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.mob.MobTargetEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundMoveEntityPosPacket;
@@ -20,6 +21,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositio
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
+import fr.euphyllia.fidorial.server.world.fluid.FluidCurrents;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.GameMode;
@@ -29,6 +32,7 @@ import fr.fidorial.entity.ai.Goals;
 import fr.fidorial.entity.ai.Navigator;
 import fr.fidorial.entity.mob.Mob;
 import fr.fidorial.entity.mob.MobDefinition;
+import fr.fidorial.event.mob.MobTargetEvent;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
@@ -182,9 +186,35 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return target;
     }
 
+    /**
+     * Sets the target of this mob; a new one goes to the plugins first, through a
+     * {@link MobTargetEvent}.
+     */
     @Override
     public final void setTarget(final @Nullable LivingEntity target) {
-        this.target = target instanceof final AbstractLivingEntity living && living != this ? living : null;
+        AbstractLivingEntity next = asTarget(target);
+        if (next != null && next != this.target) {
+            final MobTargetEvent event = server().events().post(new MobTargetEventImpl(this, this.target, next));
+            if (event.isCancelled()) {
+                return;
+            }
+            next = asTarget(event.target());
+        }
+        this.target = next;
+        onTargetSet(next);
+    }
+
+    private @Nullable AbstractLivingEntity asTarget(final @Nullable LivingEntity target) {
+        return target instanceof final AbstractLivingEntity living && living != this ? living : null;
+    }
+
+    /**
+     * Called each time the target of this mob is set, even to the one it already had: the goals
+     * that keep after a target set it again every tick.
+     *
+     * @param target the new target, {@code null} when the mob gives up
+     */
+    protected void onTargetSet(final @Nullable AbstractLivingEntity target) {
     }
 
     /**
@@ -560,6 +590,17 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
      * {@return how deep this mob stands in water, {@code 0} when it does not touch any}
      */
     public final double waterHeight() {
+        return fluidHeight(BlockView::waterSurface);
+    }
+
+    /**
+     * {@return how deep this mob stands in lava, {@code 0} when it does not touch any}
+     */
+    public final double lavaHeight() {
+        return fluidHeight(BlockView::lavaSurface);
+    }
+
+    private double fluidHeight(final FluidSurface fluid) {
         final Location loc = location();
         final double half = halfWidth() - 1.0E-3;
         final int minX = (int) Math.floor(loc.x() - half);
@@ -573,7 +614,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int y = minY; y <= maxY; y++) {
-                    final double top = BlockView.waterSurface(world, x, y, z);
+                    final double top = fluid.at(world, x, y, z);
                     if (!Double.isNaN(top) && top > loc.y()) {
                         surface = Math.max(surface, top);
                     }
@@ -588,6 +629,48 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
      */
     public final boolean isInWater() {
         return waterHeight() > 0.0;
+    }
+
+    /**
+     * {@return {@code true} if this mob touches lava}
+     */
+    public final boolean isInLava() {
+        return lavaHeight() > 0.0;
+    }
+
+    /**
+     * {@return {@code true} if the currents of water and lava push this mob}
+     */
+    protected boolean isPushedByFluid() {
+        return true;
+    }
+
+    /**
+     * Lets the currents of the water and lava this mob is in push it, before it moves.
+     */
+    protected final void driftWithCurrents() {
+        if (!isPushedByFluid()) {
+            return;
+        }
+        final Location at = location();
+        final double half = halfWidth();
+        final FluidCurrents.Impulse impulse = server().worlds().fluids().currents().push(serverWorld(),
+                at.x() - half, at.y(), at.z() - half, at.x() + half, at.y() + height(), at.z() + half,
+                velocityX(), velocityZ());
+        if (!impulse.isNone()) {
+            setVelocity(velocityX() + impulse.x(), velocityY() + impulse.y(), velocityZ() + impulse.z());
+        }
+    }
+
+    /**
+     * Lets the bubble columns this mob goes through push it, once it moved.
+     */
+    protected final void riseWithBubbles() {
+        final Location at = location();
+        final double half = halfWidth();
+        setVelocity(velocityX(), BubbleColumnBlock.push(serverWorld(),
+                        at.x() - half, at.y(), at.z() - half, at.x() + half, at.y() + height(), at.z() + half, velocityY()),
+                velocityZ());
     }
 
     /**
@@ -684,7 +767,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
             server().entities().despawn(this);
             return;
         }
-        if (isPersistenceRequired()) {
+        if (isPersistenceRequired() || requiresCustomPersistence()) {
             resetNoActionTime();
             return;
         }
@@ -703,6 +786,39 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         } else {
             resetNoActionTime();
         }
+    }
+
+    /**
+     * {@return {@code true} if this mob stays while it holds something worth keeping}, as an
+     * enderman with a block: it then does not despawn, though it is not
+     * {@linkplain #isPersistenceRequired() persistent}
+     */
+    protected boolean requiresCustomPersistence() {
+        return false;
+    }
+
+    /**
+     * Moves this mob at once to a point of its world, in a chunk the current thread owns: the
+     * players see it jump there rather than walk.
+     */
+    protected final void teleportTo(final double x, final double y, final double z) {
+        final Location from = location();
+        final Location to = from.with(x, y, z, yaw, pitch);
+        setLocation(to);
+        updateChunkMembership(from, to);
+        sendToTrackers(new ClientboundEntityPositionSyncPacket(
+                entityId(),
+                new PositionData.LinearPositionPath(LocationPositionData.vec3(to)),
+                new PositionData.FloatRotation(yaw, pitch),
+                headYaw(),
+                onGround));
+        sentX = x;
+        sentY = y;
+        sentZ = z;
+        sentYaw = yaw;
+        sentPitch = pitch;
+        sentHeadYaw = headYaw();
+        ticksSinceSync = 0;
     }
 
     /**
@@ -893,5 +1009,13 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
             connection.send(ClientboundSetEntityMetadataPacket.of(entityId(), mobFlagsEntry()));
         }
         server().debug().entities().sendCurrent(this, connection);
+    }
+
+    /**
+     * Where the top of a fluid is in a block, {@link Double#NaN} if the block holds none of it.
+     */
+    @FunctionalInterface
+    private interface FluidSurface {
+        double at(ServerWorld world, int x, int y, int z);
     }
 }

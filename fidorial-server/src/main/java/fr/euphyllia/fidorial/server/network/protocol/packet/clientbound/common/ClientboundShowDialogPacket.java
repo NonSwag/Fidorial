@@ -19,7 +19,8 @@ import java.util.Objects;
  * @param dialog the dialog to open; a reference is sent as its network ID in the dialog registry
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Show_Dialog">Show Dialog</a>
  */
-public record ClientboundShowDialogPacket(Key name, Dialog dialog) implements ClientboundPacket<ClientboundShowDialogPacket> {
+public record ClientboundShowDialogPacket(Key name,
+                                          Dialog dialog) implements ClientboundPacket<ClientboundShowDialogPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundShowDialogPacket> CODEC = NetworkEncoder.member(ClientboundShowDialogPacket::encode);
 
@@ -57,7 +58,8 @@ public record ClientboundShowDialogPacket(Key name, Dialog dialog) implements Cl
 
     private void encode(final CodecAwarePacketBuffer buf) {
         switch (dialog) {
-            case final DialogReference reference -> buf.writeVarInt(buf.registries().registry(RegistryKey.DIALOG).networkId(reference.key()) + 1);
+            case final DialogReference reference ->
+                    buf.writeVarInt(buf.registries().registry(RegistryKey.DIALOG).networkId(reference.key()) + 1);
             case final DialogDefinition definition -> {
                 buf.writeVarInt(0);
                 buf.writeNbt(DialogCodecs.toNbt(definition));

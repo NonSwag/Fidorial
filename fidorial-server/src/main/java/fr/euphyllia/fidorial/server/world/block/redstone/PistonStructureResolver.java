@@ -98,7 +98,7 @@ final class PistonStructureResolver {
      * Works out what the piston moves.
      *
      * @return {@code true} if the piston can move, {@link #toPush()} and {@link #toDestroy()} then
-     *         holding what it moves and breaks; {@code false} if something holds it back
+     * holding what it moves and breaks; {@code false} if something holds it back
      */
     boolean resolve() {
         toPush.clear();

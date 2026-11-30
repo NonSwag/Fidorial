@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.ConsumeEffectType;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:consume_effect_type} registry.
  */
+@MinecraftData
 public final class ConsumeEffectTypeKeys {
     /**
      * Key for {@code minecraft:apply_effects}.
@@ -37,11 +40,11 @@ public final class ConsumeEffectTypeKeys {
     public static final TypedKey<ConsumeEffectType> TELEPORT_RANDOMLY = create("teleport_randomly");
 
     private static final List<TypedKey<ConsumeEffectType>> VALUES = List.of(
-        APPLY_EFFECTS,
-        CLEAR_ALL_EFFECTS,
-        PLAY_SOUND,
-        REMOVE_EFFECTS,
-        TELEPORT_RANDOMLY
+            APPLY_EFFECTS,
+            CLEAR_ALL_EFFECTS,
+            PLAY_SOUND,
+            REMOVE_EFFECTS,
+            TELEPORT_RANDOMLY
     );
 
     private ConsumeEffectTypeKeys() {

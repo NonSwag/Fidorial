@@ -14,7 +14,6 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-import static fr.fidorial.registrygen.FidorialRegistryGeneratorPlugin.DOWNLOAD_MANIFEST_URL;
 
 /**
  * The {@code ServerJarURLGrabber} class is a utility for retrieving server download information
@@ -28,6 +27,8 @@ import static fr.fidorial.registrygen.FidorialRegistryGeneratorPlugin.DOWNLOAD_M
  * @since 0.1.0
  */
 public final class ServerJarURLGrabber {
+
+    public static final String DOWNLOAD_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
     /**
      * Fetches the server download information for a specific Minecraft version.
@@ -97,7 +98,8 @@ public final class ServerJarURLGrabber {
      * @throws IllegalArgumentException if the specified version is not recognized.
      * @throws IOException              if there is an error during the HTTP request or if the response is malformed.
      */
-    @Nullable private static String fetchVersionJsonUrl(final String version) throws IOException {
+    @Nullable
+    private static String fetchVersionJsonUrl(final String version) throws IOException {
 
         final URL url = URI.create(DOWNLOAD_MANIFEST_URL).toURL();
         final HttpURLConnection connection = (HttpURLConnection) url.openConnection();

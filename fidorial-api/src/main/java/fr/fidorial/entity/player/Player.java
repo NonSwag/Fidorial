@@ -7,11 +7,14 @@ import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.player.PlayerJoinEvent;
+import fr.fidorial.event.player.PlayerLoginAttemptEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
 import fr.fidorial.inventory.EnderChestInventory;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.messaging.PluginMessage;
+import fr.fidorial.messaging.PluginMessenger;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.keys.AttributeKeys;
@@ -28,10 +31,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.net.InetAddress;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.SequencedCollection;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
  * Represents a player currently connected to the server.
@@ -113,6 +119,108 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     void kick(Component reason);
 
     /**
+     * Sends this player to another server, as {@code /transfer} does.
+     *
+     * <p>The client leaves this server on its own and connects to {@code host}:{@code port}, telling it
+     * that it is being transferred. The target server must accept transfers,
+     * or the player is turned away there.</p>
+     *
+     * @param host the hostname or IP address of the target server
+     * @param port the port of the target server, from {@code 1} to {@code 65535}
+     * @throws IllegalArgumentException if {@code host} is null or {@code port} is out of range
+     * @since 0.1.0
+     */
+    void transfer(String host, int port);
+
+    /**
+     * Checks whether this player joined through a transfer from another server, rather than by
+     * connecting directly.
+     *
+     * <p>Anything can claim to be a transfer: when it matters, check where the player comes from with
+     * your own means.</p>
+     *
+     * @return {@code true} if the client announced a transfer when it connected
+     * @since 0.1.0
+     */
+    boolean isTransferred();
+
+    /**
+     * The most bytes a cookie can hold, as the client allows.
+     *
+     * @since 0.1.0
+     */
+    int MAX_COOKIE_SIZE = 5120;
+
+    /**
+     * Stores a cookie on this player's client, replacing any cookie stored under the same key.
+     *
+     * <p>The client keeps its cookies for the current session only: they follow the player through
+     * {@linkplain #transfer(String, int) transfers}, so the next server can {@linkplain #retrieveCookie(Key)
+     * read them back}, and are lost when the player disconnects. The client can send back anything, so
+     * sign a cookie (an HMAC with a secret shared by your servers, for instance) when you need to trust
+     * it.</p>
+     *
+     * @param key     the identifier of the cookie
+     * @param payload the content of the cookie, at most {@link #MAX_COOKIE_SIZE} bytes; it is copied
+     * @throws IllegalArgumentException if {@code key} or {@code payload} is null, or if the payload is
+     *                                  larger than {@link #MAX_COOKIE_SIZE} bytes
+     * @since 0.1.0
+     */
+    void storeCookie(Key key, byte[] payload);
+
+    /**
+     * Asks this player's client for a cookie, stored by this server or by the one that transferred the
+     * player here.
+     *
+     * <p>The future completes on the network thread: do not block it, and hand any work on the world over
+     * to the right thread. To check a cookie before the player joins, use
+     * {@link PlayerLoginAttemptEvent#retrieveCookie(Key, Consumer)}
+     * instead.</p>
+     *
+     * @param key the identifier of the cookie
+     * @return a future completed with the content of the cookie, or with an empty optional if the client
+     * has none; it completes exceptionally if the player disconnects before answering
+     * @throws IllegalArgumentException if {@code key} is null
+     * @since 0.1.0
+     */
+    CompletableFuture<Optional<byte[]>> retrieveCookie(Key key);
+
+    /**
+     * Sends a plugin message to this player's client, or to the proxy in front of the server, which reads
+     * it on the player's connection.
+     *
+     * <p>Any channel works, without declaring it first. The other side ignores the channels it does not
+     * listen to: {@link #pluginChannels()} tells which ones it announced.</p>
+     *
+     * @param channel the channel
+     * @param data    the content of the message, at most {@link PluginMessenger#MAX_SENT_SIZE} bytes; it is
+     *                copied
+     * @throws IllegalArgumentException if {@code channel} or {@code data} is null, if the data is too large,
+     *                                  or if the channel is {@link PluginMessenger#REGISTER} or
+     *                                  {@link PluginMessenger#UNREGISTER}
+     * @see PluginMessage#reply(byte[])
+     * @since 0.1.0
+     */
+    void sendPluginMessage(Key channel, byte[] data);
+
+    /**
+     * Gets the channels this player's client, and the proxy in front of the server, announced they listen
+     * to.
+     *
+     * @return the channels, as they are now
+     * @since 0.1.0
+     */
+    Set<Key> pluginChannels();
+
+    /**
+     * Gets the brand the client announced: the name it gives itself, such as that of its mod loader.
+     *
+     * @return the brand, or empty if the client did not announce one
+     * @since 0.1.0
+     */
+    Optional<String> clientBrand();
+
+    /**
      * {@return the inventory this player carries; call {@link #updateInventory()} after changing it}
      *
      * @since 0.1.0
@@ -120,11 +228,26 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     PlayerInventory inventory();
 
     /**
-     * {@return the ender chest of this player}
+     * {@return the ender chest of this player, all {@value EnderChestInventory#SIZE} of its slots,
+     * those of the rows they do not see included}
      *
+     * @see #enderChestRows()
      * @since 0.1.0
      */
     EnderChestInventory enderChest();
+
+    /**
+     * Gets how many rows of their ender chest this player sees when they open it.
+     *
+     * <p>It is the most rows one of the {@code fidorial.enderchest.rows.<one|two|three|four|five|six>}
+     * permissions granted to the player gives, fewer than the default included; a player granted
+     * none of them sees the default rows of the server configuration,
+     * {@value EnderChestInventory#DEFAULT_ROWS} unless changed.</p>
+     *
+     * @return the rows, from {@code 1} to {@value EnderChestInventory#MAX_ROWS}
+     * @since 0.1.0
+     */
+    int enderChestRows();
 
     /**
      * @return the hotbar slot ({@code 0}-{@code 8}) currently selected by this player
@@ -355,12 +478,12 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
      * Switches this player's connection state from PLAY to CONFIGURATION.
      * Useful for resending data synced during the CONFIGURATION phase.
      *
-     * @apiNote This removes the player from the world fully and creates them anew,
-     * firing {@link PlayerQuitEvent}, {@link PlayerJoinEvent}, and saving their data to disk.
-     * Any reference to this {@link Player} held before this call should be considered stale.
      * @return a future completing with {@code true} once the player's data is saved and the client
      * has been told to switch, or {@code false} if the player is already switching, not in play,
      * or cannot be switched
+     * @apiNote This removes the player from the world fully and creates them anew,
+     * firing {@link PlayerQuitEvent}, {@link PlayerJoinEvent}, and saving their data to disk.
+     * Any reference to this {@link Player} held before this call should be considered stale.
      * @since 0.1.0
      */
     CompletableFuture<Boolean> enterConfigurationPhase();

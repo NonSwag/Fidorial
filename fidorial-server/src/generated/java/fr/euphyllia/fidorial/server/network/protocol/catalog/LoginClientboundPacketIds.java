@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.catalog;
 
+import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
@@ -9,6 +10,7 @@ import net.kyori.adventure.key.Key;
  *
  * <p>Generated from Mojang's packets report; do not edit.</p>
  */
+@MinecraftData
 public interface LoginClientboundPacketIds {
     /**
      * Returned by {@link #id(Key)} when the identifier is unknown.
@@ -54,24 +56,24 @@ public interface LoginClientboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("apply_options"),
-            Key.key("cookie_request"),
-            Key.key("custom_query"),
-            Key.key("key"),
-            Key.key("login_disconnect"),
-            Key.key("login_finished"),
-            Key.key("setup_compression")
-        },
-        new int[] {
-            APPLY_OPTIONS_ID,
-            COOKIE_REQUEST_ID,
-            CUSTOM_QUERY_ID,
-            KEY_ID,
-            LOGIN_DISCONNECT_ID,
-            LOGIN_FINISHED_ID,
-            SETUP_COMPRESSION_ID
-        }
+            new Key[]{
+                    Key.key("apply_options"),
+                    Key.key("cookie_request"),
+                    Key.key("custom_query"),
+                    Key.key("key"),
+                    Key.key("login_disconnect"),
+                    Key.key("login_finished"),
+                    Key.key("setup_compression")
+            },
+            new int[]{
+                    APPLY_OPTIONS_ID,
+                    COOKIE_REQUEST_ID,
+                    CUSTOM_QUERY_ID,
+                    KEY_ID,
+                    LOGIN_DISCONNECT_ID,
+                    LOGIN_FINISHED_ID,
+                    SETUP_COMPRESSION_ID
+            }
     );
 
     /**

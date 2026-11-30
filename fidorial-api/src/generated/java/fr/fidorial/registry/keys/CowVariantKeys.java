@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.CowVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:cow_variant} registry.
  */
+@MinecraftData
 public final class CowVariantKeys {
     /**
      * Key for {@code minecraft:cold}.
@@ -27,9 +30,9 @@ public final class CowVariantKeys {
     public static final TypedKey<CowVariant> WARM = create("warm");
 
     private static final List<TypedKey<CowVariant>> VALUES = List.of(
-        COLD,
-        TEMPERATE,
-        WARM
+            COLD,
+            TEMPERATE,
+            WARM
     );
 
     private CowVariantKeys() {

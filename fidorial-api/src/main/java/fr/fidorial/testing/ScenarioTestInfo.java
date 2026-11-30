@@ -90,7 +90,8 @@ public final class ScenarioTestInfo {
      *
      * @since 0.1.0
      */
-    @Nullable public Throwable error() {
+    @Nullable
+    public Throwable error() {
         return error;
     }
 

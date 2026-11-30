@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.catalog;
 
+import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
@@ -9,6 +10,7 @@ import net.kyori.adventure.key.Key;
  *
  * <p>Generated from Mojang's packets report; do not edit.</p>
  */
+@MinecraftData
 public interface ConfigurationServerboundPacketIds {
     /**
      * Returned by {@link #id(Key)} when the identifier is unknown.
@@ -69,30 +71,30 @@ public interface ConfigurationServerboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("accept_code_of_conduct"),
-            Key.key("client_information"),
-            Key.key("cookie_response"),
-            Key.key("custom_click_action"),
-            Key.key("custom_payload"),
-            Key.key("finish_configuration"),
-            Key.key("keep_alive"),
-            Key.key("pong"),
-            Key.key("resource_pack"),
-            Key.key("select_known_packs")
-        },
-        new int[] {
-            ACCEPT_CODE_OF_CONDUCT_ID,
-            CLIENT_INFORMATION_ID,
-            COOKIE_RESPONSE_ID,
-            CUSTOM_CLICK_ACTION_ID,
-            CUSTOM_PAYLOAD_ID,
-            FINISH_CONFIGURATION_ID,
-            KEEP_ALIVE_ID,
-            PONG_ID,
-            RESOURCE_PACK_ID,
-            SELECT_KNOWN_PACKS_ID
-        }
+            new Key[]{
+                    Key.key("accept_code_of_conduct"),
+                    Key.key("client_information"),
+                    Key.key("cookie_response"),
+                    Key.key("custom_click_action"),
+                    Key.key("custom_payload"),
+                    Key.key("finish_configuration"),
+                    Key.key("keep_alive"),
+                    Key.key("pong"),
+                    Key.key("resource_pack"),
+                    Key.key("select_known_packs")
+            },
+            new int[]{
+                    ACCEPT_CODE_OF_CONDUCT_ID,
+                    CLIENT_INFORMATION_ID,
+                    COOKIE_RESPONSE_ID,
+                    CUSTOM_CLICK_ACTION_ID,
+                    CUSTOM_PAYLOAD_ID,
+                    FINISH_CONFIGURATION_ID,
+                    KEEP_ALIVE_ID,
+                    PONG_ID,
+                    RESOURCE_PACK_ID,
+                    SELECT_KNOWN_PACKS_ID
+            }
     );
 
     /**

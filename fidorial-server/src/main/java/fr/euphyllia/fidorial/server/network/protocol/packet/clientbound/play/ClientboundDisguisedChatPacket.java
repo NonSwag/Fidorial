@@ -11,7 +11,8 @@ import net.kyori.adventure.text.Component;
 
 import static fr.euphyllia.fidorial.server.network.protocol.packet.util.ChatTypeCodec.writeChatType;
 
-public record ClientboundDisguisedChatPacket(Component message, ChatType.Bound chatType, ServerPlayer player) implements ClientboundPacket<ClientboundDisguisedChatPacket> {
+public record ClientboundDisguisedChatPacket(Component message, ChatType.Bound chatType,
+                                             ServerPlayer player) implements ClientboundPacket<ClientboundDisguisedChatPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDisguisedChatPacket> CODEC = NetworkEncoder.member(ClientboundDisguisedChatPacket::encode);
 

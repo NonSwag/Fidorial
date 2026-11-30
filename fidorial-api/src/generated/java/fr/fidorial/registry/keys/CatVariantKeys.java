@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.CatVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:cat_variant} registry.
  */
+@MinecraftData
 public final class CatVariantKeys {
     /**
      * Key for {@code minecraft:all_black}.
@@ -67,17 +70,17 @@ public final class CatVariantKeys {
     public static final TypedKey<CatVariant> WHITE = create("white");
 
     private static final List<TypedKey<CatVariant>> VALUES = List.of(
-        ALL_BLACK,
-        BLACK,
-        BRITISH_SHORTHAIR,
-        CALICO,
-        JELLIE,
-        PERSIAN,
-        RAGDOLL,
-        RED,
-        SIAMESE,
-        TABBY,
-        WHITE
+            ALL_BLACK,
+            BLACK,
+            BRITISH_SHORTHAIR,
+            CALICO,
+            JELLIE,
+            PERSIAN,
+            RAGDOLL,
+            RED,
+            SIAMESE,
+            TABBY,
+            WHITE
     );
 
     private CatVariantKeys() {

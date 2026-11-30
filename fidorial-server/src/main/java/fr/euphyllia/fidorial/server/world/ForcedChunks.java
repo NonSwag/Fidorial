@@ -163,7 +163,7 @@ public final class ForcedChunks {
             tickets.add(CompoundBinaryTag.builder()
                     .putInt(TAG_LEVEL, FORCED_LEVEL)
                     .putString(TAG_TYPE, FORCED_TYPE)
-                    .putIntArray(TAG_CHUNK_POS, new int[] {chunkX(key), chunkZ(key)})
+                    .putIntArray(TAG_CHUNK_POS, new int[]{chunkX(key), chunkZ(key)})
                     .build());
         }
 

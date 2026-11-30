@@ -48,9 +48,14 @@ module fr.fidorial {
     exports fr.fidorial.entity.ai;
     exports fr.fidorial.entity.effect;
     exports fr.fidorial.entity.mob;
+    exports fr.fidorial.entity.mob.ambient;
+    exports fr.fidorial.entity.mob.creature;
+    exports fr.fidorial.entity.mob.monster;
+    exports fr.fidorial.entity.projectile;
     exports fr.fidorial.entity;
     exports fr.fidorial.event.entity;
     exports fr.fidorial.event.farming;
+    exports fr.fidorial.event.mob;
     exports fr.fidorial.event.player;
     exports fr.fidorial.event.redstone;
     exports fr.fidorial.event.server;
@@ -59,6 +64,7 @@ module fr.fidorial {
     exports fr.fidorial.inventory;
     exports fr.fidorial.map;
     exports fr.fidorial.math;
+    exports fr.fidorial.messaging;
     exports fr.fidorial.permission;
     exports fr.fidorial.plugin;
     exports fr.fidorial.recipe;
@@ -74,10 +80,12 @@ module fr.fidorial {
     exports fr.fidorial.world.block.data.type;
     exports fr.fidorial.world.block.data;
     exports fr.fidorial.world.block;
+    exports fr.fidorial.world.block.property;
     exports fr.fidorial.world.fluid;
     exports fr.fidorial.world.generation;
     exports fr.fidorial.world.redstone;
     exports fr.fidorial.world.structure;
+    exports fr.fidorial.world.tick;
     exports fr.fidorial.world.time;
     exports fr.fidorial.world.weather;
     exports fr.fidorial.world;

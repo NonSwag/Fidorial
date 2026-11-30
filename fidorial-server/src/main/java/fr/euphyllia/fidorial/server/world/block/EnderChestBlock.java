@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.EnderChestMenu;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
@@ -46,7 +47,6 @@ public final class EnderChestBlock implements BlockBehaviour {
     public BlockData placementState(final BlockPlaceContext context) {
         final BlockFace facing = context.horizontalFacing().opposite();
         BlockData state = type().defaultData();
-        Preconditions.checkState(state != null, "The block type %s has no default state", KEY);
         state = ((Directional) state).withFacing(facing);
         state = ((Waterlogged) state).withWaterlogged(context.intoWater());
         return state;
@@ -73,7 +73,7 @@ public final class EnderChestBlock implements BlockBehaviour {
         if (isBlockedAbove(world, position)) {
             return true;
         }
-        serverPlayer.openMenu(new EnderChestMenu(serverPlayer, serverPlayer.allocateWindowId(), position));
+        serverPlayer.openMenu(EnderChestMenu.of(serverPlayer, world, position));
         return true;
     }
 }

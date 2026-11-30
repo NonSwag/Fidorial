@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:dialog} registry.
  */
+@MinecraftData
 public final class DialogKeys {
     /**
      * Key for {@code minecraft:custom_options}.
@@ -27,9 +30,9 @@ public final class DialogKeys {
     public static final TypedKey<DialogDefinition> SERVER_LINKS = create("server_links");
 
     private static final List<TypedKey<DialogDefinition>> VALUES = List.of(
-        CUSTOM_OPTIONS,
-        QUICK_ACTIONS,
-        SERVER_LINKS
+            CUSTOM_OPTIONS,
+            QUICK_ACTIONS,
+            SERVER_LINKS
     );
 
     private DialogKeys() {

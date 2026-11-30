@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.RecipeBookCategory;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:recipe_book_category} registry.
  */
+@MinecraftData
 public final class RecipeBookCategoryKeys {
     /**
      * Key for {@code minecraft:blast_furnace_blocks}.
@@ -77,19 +80,19 @@ public final class RecipeBookCategoryKeys {
     public static final TypedKey<RecipeBookCategory> STONECUTTER = create("stonecutter");
 
     private static final List<TypedKey<RecipeBookCategory>> VALUES = List.of(
-        BLAST_FURNACE_BLOCKS,
-        BLAST_FURNACE_MISC,
-        CAMPFIRE,
-        CRAFTING_BUILDING_BLOCKS,
-        CRAFTING_EQUIPMENT,
-        CRAFTING_MISC,
-        CRAFTING_REDSTONE,
-        FURNACE_BLOCKS,
-        FURNACE_FOOD,
-        FURNACE_MISC,
-        SMITHING,
-        SMOKER_FOOD,
-        STONECUTTER
+            BLAST_FURNACE_BLOCKS,
+            BLAST_FURNACE_MISC,
+            CAMPFIRE,
+            CRAFTING_BUILDING_BLOCKS,
+            CRAFTING_EQUIPMENT,
+            CRAFTING_MISC,
+            CRAFTING_REDSTONE,
+            FURNACE_BLOCKS,
+            FURNACE_FOOD,
+            FURNACE_MISC,
+            SMITHING,
+            SMOKER_FOOD,
+            STONECUTTER
     );
 
     private RecipeBookCategoryKeys() {

@@ -140,7 +140,7 @@ public final class MapTests {
         helper.assertTrue(palette.color(palette.closest(0x7FB238)) == MapColor.GRASS, "The closest color is wrong");
         helper.assertTrue(maps().alignedCenter(100, MapScale.ONE_TO_ONE) == 128, "Grid alignment is wrong");
         helper.assertTrue(maps().directionOf(180f) == 0, "A player facing north does not point up");
-        final MapImage image = maps().image(2, 1, new int[] {0xFFFF0000, 0x00000000}, MapImage.Dithering.NONE);
+        final MapImage image = maps().image(2, 1, new int[]{0xFFFF0000, 0x00000000}, MapImage.Dithering.NONE);
         helper.assertTrue(palette.isTransparent(image.pixel(1, 0)) && !palette.isTransparent(image.pixel(0, 0)),
                 "Image conversion lost transparency");
         final MapCanvas canvas = maps().createCanvas();

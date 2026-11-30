@@ -14,12 +14,12 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MenuType;
+import fr.fidorial.registry.keys.MenuTypeKeys;
 import fr.fidorial.world.block.BlockType;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,7 +35,7 @@ public abstract class ContainerMenu {
     /**
      * How far beyond their block interaction range a player keeps a block's window, as in vanilla.
      */
-    private static final double STILL_VALID_REACH_BUFFER = 4.0;
+    protected static final double STILL_VALID_REACH_BUFFER = 4.0;
 
     private static final int DRAG_START = 0;
     private static final int DRAG_ADD_SLOT = 1;
@@ -90,6 +90,24 @@ public abstract class ContainerMenu {
      */
     protected static int maxStackSize(final ItemStack stack) {
         return Math.max(1, ItemDefaults.maxStackSize(stack.id(), stack));
+    }
+
+    /**
+     * {@return the generic window of {@code rows} rows of nine slots, from {@code GENERIC_9X1} to
+     * {@code GENERIC_9X6}}
+     *
+     * @param rows from {@code 1} to {@code 6}
+     */
+    protected static TypedKey<MenuType> genericRows(final int rows) {
+        return switch (rows) {
+            case 1 -> MenuTypeKeys.GENERIC_9X1;
+            case 2 -> MenuTypeKeys.GENERIC_9X2;
+            case 3 -> MenuTypeKeys.GENERIC_9X3;
+            case 4 -> MenuTypeKeys.GENERIC_9X4;
+            case 5 -> MenuTypeKeys.GENERIC_9X5;
+            case 6 -> MenuTypeKeys.GENERIC_9X6;
+            default -> throw new IllegalArgumentException("A generic window has from 1 to 6 rows, not " + rows);
+        };
     }
 
     private static ItemStack remainderOrEmpty(final ItemStack source, final int count) {
@@ -224,7 +242,7 @@ public abstract class ContainerMenu {
     protected final List<Slot> slots() {
         List<Slot> current = slots;
         if (current == null) {
-            current = Collections.unmodifiableList(new ArrayList<>(createSlots()));
+            current = List.copyOf(createSlots());
             slots = current;
         }
         return current;
@@ -290,6 +308,15 @@ public abstract class ContainerMenu {
     }
 
     public final void click(final ServerboundContainerClickPacket packet) {
+        final Container container = container();
+        BlockEntityInventory.atomically(List.of(container), () -> {
+            if (BlockEntityInventory.present(container)) {
+                clickNow(packet);
+            }
+        });
+    }
+
+    private void clickNow(final ServerboundContainerClickPacket packet) {
         final int slot = packet.slot();
         final int button = packet.button();
 

@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.CatSoundVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:cat_sound_variant} registry.
  */
+@MinecraftData
 public final class CatSoundVariantKeys {
     /**
      * Key for {@code minecraft:classic}.
@@ -22,8 +25,8 @@ public final class CatSoundVariantKeys {
     public static final TypedKey<CatSoundVariant> ROYAL = create("royal");
 
     private static final List<TypedKey<CatSoundVariant>> VALUES = List.of(
-        CLASSIC,
-        ROYAL
+            CLASSIC,
+            ROYAL
     );
 
     private CatSoundVariantKeys() {

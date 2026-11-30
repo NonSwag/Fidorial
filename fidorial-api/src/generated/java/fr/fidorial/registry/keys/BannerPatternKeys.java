@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BannerPattern;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:banner_pattern} registry.
  */
+@MinecraftData
 public final class BannerPatternKeys {
     /**
      * Key for {@code minecraft:base}.
@@ -227,49 +230,49 @@ public final class BannerPatternKeys {
     public static final TypedKey<BannerPattern> TRIANGLES_TOP = create("triangles_top");
 
     private static final List<TypedKey<BannerPattern>> VALUES = List.of(
-        BASE,
-        BORDER,
-        BRICKS,
-        CIRCLE,
-        CREEPER,
-        CROSS,
-        CURLY_BORDER,
-        DIAGONAL_LEFT,
-        DIAGONAL_RIGHT,
-        DIAGONAL_UP_LEFT,
-        DIAGONAL_UP_RIGHT,
-        FLOW,
-        FLOWER,
-        GLOBE,
-        GRADIENT,
-        GRADIENT_UP,
-        GUSTER,
-        HALF_HORIZONTAL,
-        HALF_HORIZONTAL_BOTTOM,
-        HALF_VERTICAL,
-        HALF_VERTICAL_RIGHT,
-        MOJANG,
-        PIGLIN,
-        RHOMBUS,
-        SKULL,
-        SMALL_STRIPES,
-        SQUARE_BOTTOM_LEFT,
-        SQUARE_BOTTOM_RIGHT,
-        SQUARE_TOP_LEFT,
-        SQUARE_TOP_RIGHT,
-        STRAIGHT_CROSS,
-        STRIPE_BOTTOM,
-        STRIPE_CENTER,
-        STRIPE_DOWNLEFT,
-        STRIPE_DOWNRIGHT,
-        STRIPE_LEFT,
-        STRIPE_MIDDLE,
-        STRIPE_RIGHT,
-        STRIPE_TOP,
-        TRIANGLE_BOTTOM,
-        TRIANGLE_TOP,
-        TRIANGLES_BOTTOM,
-        TRIANGLES_TOP
+            BASE,
+            BORDER,
+            BRICKS,
+            CIRCLE,
+            CREEPER,
+            CROSS,
+            CURLY_BORDER,
+            DIAGONAL_LEFT,
+            DIAGONAL_RIGHT,
+            DIAGONAL_UP_LEFT,
+            DIAGONAL_UP_RIGHT,
+            FLOW,
+            FLOWER,
+            GLOBE,
+            GRADIENT,
+            GRADIENT_UP,
+            GUSTER,
+            HALF_HORIZONTAL,
+            HALF_HORIZONTAL_BOTTOM,
+            HALF_VERTICAL,
+            HALF_VERTICAL_RIGHT,
+            MOJANG,
+            PIGLIN,
+            RHOMBUS,
+            SKULL,
+            SMALL_STRIPES,
+            SQUARE_BOTTOM_LEFT,
+            SQUARE_BOTTOM_RIGHT,
+            SQUARE_TOP_LEFT,
+            SQUARE_TOP_RIGHT,
+            STRAIGHT_CROSS,
+            STRIPE_BOTTOM,
+            STRIPE_CENTER,
+            STRIPE_DOWNLEFT,
+            STRIPE_DOWNRIGHT,
+            STRIPE_LEFT,
+            STRIPE_MIDDLE,
+            STRIPE_RIGHT,
+            STRIPE_TOP,
+            TRIANGLE_BOTTOM,
+            TRIANGLE_TOP,
+            TRIANGLES_BOTTOM,
+            TRIANGLES_TOP
     );
 
     private BannerPatternKeys() {

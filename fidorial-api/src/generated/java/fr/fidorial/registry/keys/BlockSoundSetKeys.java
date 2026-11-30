@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockSoundSet;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:block_sound_set} registry.
  */
+@MinecraftData
 public final class BlockSoundSetKeys {
     /**
      * Key for {@code minecraft:amethyst_block}.
@@ -220,6 +222,11 @@ public final class BlockSoundSetKeys {
      * Key for {@code minecraft:dripstone_block}.
      */
     public static final TypedKey<BlockSoundSet> DRIPSTONE_BLOCK = create("dripstone_block");
+
+    /**
+     * Key for {@code minecraft:fire}.
+     */
+    public static final TypedKey<BlockSoundSet> FIRE = create("fire");
 
     /**
      * Key for {@code minecraft:flowering_azalea}.
@@ -739,6 +746,7 @@ public final class BlockSoundSetKeys {
         DEEPSLATE_TILES,
         DRIED_GHAST,
         DRIPSTONE_BLOCK,
+        FIRE,
         FLOWERING_AZALEA,
         FROGLIGHT,
         FROGSPAWN,

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.catalog;
 
+import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
@@ -9,6 +10,7 @@ import net.kyori.adventure.key.Key;
  *
  * <p>Generated from Mojang's packets report; do not edit.</p>
  */
+@MinecraftData
 public interface StatusClientboundPacketIds {
     /**
      * Returned by {@link #id(Key)} when the identifier is unknown.
@@ -29,14 +31,14 @@ public interface StatusClientboundPacketIds {
      * Identifier to protocol ID lookup table.
      */
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
-        new Key[] {
-            Key.key("pong_response"),
-            Key.key("status_response")
-        },
-        new int[] {
-            PONG_RESPONSE_ID,
-            STATUS_RESPONSE_ID
-        }
+            new Key[]{
+                    Key.key("pong_response"),
+                    Key.key("status_response")
+            },
+            new int[]{
+                    PONG_RESPONSE_ID,
+                    STATUS_RESPONSE_ID
+            }
     );
 
     /**

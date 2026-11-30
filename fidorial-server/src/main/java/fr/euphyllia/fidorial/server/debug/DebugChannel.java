@@ -6,7 +6,8 @@ import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DebugSubscription;
 import org.jspecify.annotations.Nullable;
 
-public record DebugChannel<T>(TypedKey<DebugSubscription> key, int networkId, Scope scope, @Nullable NetworkCodec<PacketBuffer, T> codec) {
+public record DebugChannel<T>(TypedKey<DebugSubscription> key, int networkId, Scope scope,
+                              @Nullable NetworkCodec<PacketBuffer, T> codec) {
 
     public enum Scope {
         ENTITY,

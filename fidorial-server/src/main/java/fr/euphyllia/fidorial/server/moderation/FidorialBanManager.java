@@ -148,9 +148,9 @@ public final class FidorialBanManager implements BanManager {
         return entry.permanent()
                 ? reason
                 : reason.appendNewline()
-                  .append(Component.translatable(
-                          key + ".expiration",
-                          Component.text(entry.expiresLabel())));
+                .append(Component.translatable(
+                        key + ".expiration",
+                        Component.text(entry.expiresLabel())));
     }
 
     @Override

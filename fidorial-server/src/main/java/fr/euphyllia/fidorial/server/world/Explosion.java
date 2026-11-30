@@ -1,19 +1,20 @@
 package fr.euphyllia.fidorial.server.world;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMovingMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAddEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundExplodePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.world.block.InfestedBlocks;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
@@ -77,10 +78,17 @@ public final class Explosion {
     }
 
     public static void explode(final ServerWorld world, final Location center, final float power, final AbstractEntity source) {
+        explode(world, center, power, source, breaksBlocks(world, source));
+    }
+
+    /**
+     * Blows up a point, breaking the blocks around or not whatever the game rules say.
+     */
+    public static void explode(final ServerWorld world, final Location center, final float power,
+                               final AbstractEntity source, final boolean breaksBlocks) {
         final FidorialServer server = FidorialServer.getInstance();
         final List<BlockPosition> toDestroy = collectExplodedBlocks(world, center, power);
         damageEntities(server, world, center, power, source);
-        final boolean breaksBlocks = breaksBlocks(world, source);
         if (breaksBlocks) {
             destroyBlocks(server, world, toDestroy, power);
         }
@@ -101,9 +109,15 @@ public final class Explosion {
 
     private static void destroyBlocks(final FidorialServer server, final ServerWorld world, final List<BlockPosition> toDestroy, final float power) {
         for (final BlockPosition pos : toDestroy) {
-            if (server.worlds().blockEdits().set(world, pos, BlockState.withoutProperties(BlockTypeKeys.AIR), true)
-                    && ThreadLocalRandom.current().nextFloat() < 1.0f / power) {
-                // TODO : drop item
+            final BlockState state = BlockView.blockAt(world, pos.blockX(), pos.blockY(), pos.blockZ());
+            if (server.worlds().blockEdits().set(world, pos, BlockState.defaultOf(BlockTypeKeys.AIR), true)) {
+                if (state != null) {
+                    // an infested block lets its silverfish out whatever happens to its drops
+                    InfestedBlocks.afterBreak(world, pos, state, ItemStack.EMPTY);
+                }
+                if (ThreadLocalRandom.current().nextFloat() < 1.0f / power) {
+                    // TODO : drop item
+                }
             }
         }
     }
@@ -243,15 +257,9 @@ public final class Explosion {
                     return;
                 }
                 final double kept = 1.0 - Math.clamp(player.attributeValue(AttributeKeys.EXPLOSION_KNOCKBACK_RESISTANCE), 0.0, 1.0);
-                // the client moves its player itself
-                player.connection().send(new ClientboundAddEntityMotionPacket(player.entityId(),
-                        new PositionData.VelocityVec3D(x * kept, y * kept, z * kept)));
+                FidorialServer.getInstance().entities().combat().addVelocity(player, x * kept, y * kept, z * kept);
             }
-            case final AbstractMovingMob mob -> {
-                if (!mob.isRemoved() && !mob.isDead()) {
-                    mob.setVelocity(mob.velocityX() + x, mob.velocityY() + y, mob.velocityZ() + z);
-                }
-            }
+            case final AbstractMovingMob mob -> FidorialServer.getInstance().entities().combat().addVelocity(mob, x, y, z);
             default -> {
 
             }
@@ -264,8 +272,8 @@ public final class Explosion {
      */
     private static DamageSource damageSource(final AbstractEntity source, final Location center) {
         return source instanceof final AbstractLivingEntity living
-                ? DamageSource.of(DamageTypeKeys.PLAYER_EXPLOSION, living, source).withPosition(center)
-                : DamageSource.of(DamageTypeKeys.EXPLOSION, null, source).withPosition(center);
+                ? DamageSourceFactoryImpl.INSTANCE.of(DamageTypeKeys.PLAYER_EXPLOSION, living, source).withPosition(center)
+                : DamageSourceFactoryImpl.INSTANCE.of(DamageTypeKeys.EXPLOSION, null, source).withPosition(center);
     }
 
     private static float getExposure(final ServerWorld world, final Location center, final AbstractEntity entity) {

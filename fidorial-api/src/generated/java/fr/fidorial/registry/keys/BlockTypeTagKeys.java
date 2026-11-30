@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.world.block.BlockType;
@@ -8,6 +9,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Keys of the vanilla tags of the {@code minecraft:block} registry.
  */
+@MinecraftData
 public final class BlockTypeTagKeys {
     /**
      * Tag {@code #minecraft:acacia_logs}.
@@ -1483,6 +1485,11 @@ public final class BlockTypeTagKeys {
      * Tag {@code #minecraft:wall_post_override}.
      */
     public static final TagKey<BlockType> WALL_POST_OVERRIDE = create("wall_post_override");
+
+    /**
+     * Tag {@code #minecraft:wall_side_shape_override}.
+     */
+    public static final TagKey<BlockType> WALL_SIDE_SHAPE_OVERRIDE = create("wall_side_shape_override");
 
     /**
      * Tag {@code #minecraft:wall_signs}.

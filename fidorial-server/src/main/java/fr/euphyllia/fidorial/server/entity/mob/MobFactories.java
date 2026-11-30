@@ -2,7 +2,7 @@ package fr.euphyllia.fidorial.server.entity.mob;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
-import fr.euphyllia.fidorial.server.entity.mob.ambient.Bat;
+import fr.euphyllia.fidorial.server.entity.mob.ambient.BatEntity;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Allay;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Armadillo;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Bee;
@@ -24,17 +24,16 @@ import fr.euphyllia.fidorial.server.entity.mob.creature.Rabbit;
 import fr.euphyllia.fidorial.server.entity.mob.creature.SkeletonHorse;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Sniffer;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Strider;
-import fr.euphyllia.fidorial.server.entity.mob.creature.SulfurCube;
 import fr.euphyllia.fidorial.server.entity.mob.creature.TraderLlama;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Turtle;
 import fr.euphyllia.fidorial.server.entity.mob.creature.WanderingTrader;
 import fr.euphyllia.fidorial.server.entity.mob.creature.Wolf;
 import fr.euphyllia.fidorial.server.entity.mob.creature.ZombieHorse;
-import fr.euphyllia.fidorial.server.entity.mob.creature.chicken.Chicken;
-import fr.euphyllia.fidorial.server.entity.mob.creature.cow.Cow;
-import fr.euphyllia.fidorial.server.entity.mob.creature.cow.Mooshroom;
-import fr.euphyllia.fidorial.server.entity.mob.creature.pig.Pig;
-import fr.euphyllia.fidorial.server.entity.mob.creature.sheep.Sheep;
+import fr.euphyllia.fidorial.server.entity.mob.creature.chicken.ChickenEntity;
+import fr.euphyllia.fidorial.server.entity.mob.creature.cow.CowEntity;
+import fr.euphyllia.fidorial.server.entity.mob.creature.cow.MooshroomEntity;
+import fr.euphyllia.fidorial.server.entity.mob.creature.pig.PigEntity;
+import fr.euphyllia.fidorial.server.entity.mob.creature.sheep.SheepEntity;
 import fr.euphyllia.fidorial.server.entity.mob.misc.CopperGolem;
 import fr.euphyllia.fidorial.server.entity.mob.misc.IronGolem;
 import fr.euphyllia.fidorial.server.entity.mob.misc.SnowGolem;
@@ -43,19 +42,15 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.Blaze;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Bogged;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Breeze;
 import fr.euphyllia.fidorial.server.entity.mob.monster.CamelHusk;
-import fr.euphyllia.fidorial.server.entity.mob.monster.CaveSpider;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Creaking;
 import fr.euphyllia.fidorial.server.entity.mob.monster.ElderGuardian;
 import fr.euphyllia.fidorial.server.entity.mob.monster.EnderDragon;
-import fr.euphyllia.fidorial.server.entity.mob.monster.Enderman;
-import fr.euphyllia.fidorial.server.entity.mob.monster.Endermite;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Evoker;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Ghast;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Giant;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Guardian;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Hoglin;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Illusioner;
-import fr.euphyllia.fidorial.server.entity.mob.monster.MagmaCube;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Parched;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Phantom;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Piglin;
@@ -63,10 +58,7 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.PiglinBrute;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Pillager;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Ravager;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Shulker;
-import fr.euphyllia.fidorial.server.entity.mob.monster.Silverfish;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Skeleton;
-import fr.euphyllia.fidorial.server.entity.mob.monster.Slime;
-import fr.euphyllia.fidorial.server.entity.mob.monster.Spider;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Stray;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Vex;
 import fr.euphyllia.fidorial.server.entity.mob.monster.Vindicator;
@@ -78,11 +70,19 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.Zoglin;
 import fr.euphyllia.fidorial.server.entity.mob.monster.ZombieNautilus;
 import fr.euphyllia.fidorial.server.entity.mob.monster.ZombieVillager;
 import fr.euphyllia.fidorial.server.entity.mob.monster.ZombifiedPiglin;
-import fr.euphyllia.fidorial.server.entity.mob.monster.creeper.Creeper;
-import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.Drowned;
-import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.Frostbite;
-import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.Husk;
-import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.Zombie;
+import fr.euphyllia.fidorial.server.entity.mob.monster.creeper.CreeperEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.cube.MagmaCubeEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.cube.SlimeEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.cube.SulfurCubeEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.enderman.EndermanEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.endermite.EndermiteEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.silverfish.SilverfishEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.spider.CaveSpiderEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.spider.SpiderEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.DrownedEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.FrostbiteEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.HuskEntity;
+import fr.euphyllia.fidorial.server.entity.mob.monster.zombie.ZombieEntity;
 import fr.euphyllia.fidorial.server.entity.mob.water_creature.Axolotl;
 import fr.euphyllia.fidorial.server.entity.mob.water_creature.Cod;
 import fr.euphyllia.fidorial.server.entity.mob.water_creature.Dolphin;
@@ -106,7 +106,7 @@ public final class MobFactories {
             Map.entry(EntityTypes.ALLAY.key(), Allay::new),
             Map.entry(EntityTypes.ARMADILLO.key(), Armadillo::new),
             Map.entry(EntityTypes.AXOLOTL.key(), Axolotl::new),
-            Map.entry(EntityTypes.BAT.key(), Bat::new),
+            Map.entry(EntityTypes.BAT.key(), BatEntity::new),
             Map.entry(EntityTypes.BEE.key(), Bee::new),
             Map.entry(EntityTypes.BLAZE.key(), Blaze::new),
             Map.entry(EntityTypes.BOGGED.key(), Bogged::new),
@@ -114,24 +114,24 @@ public final class MobFactories {
             Map.entry(EntityTypes.CAMEL.key(), Camel::new),
             Map.entry(EntityTypes.CAMEL_HUSK.key(), CamelHusk::new),
             Map.entry(EntityTypes.CAT.key(), Cat::new),
-            Map.entry(EntityTypes.CAVE_SPIDER.key(), CaveSpider::new),
-            Map.entry(EntityTypes.CHICKEN.key(), Chicken::new),
+            Map.entry(EntityTypes.CAVE_SPIDER.key(), CaveSpiderEntity::new),
+            Map.entry(EntityTypes.CHICKEN.key(), ChickenEntity::new),
             Map.entry(EntityTypes.COD.key(), Cod::new),
             Map.entry(EntityTypes.COPPER_GOLEM.key(), CopperGolem::new),
-            Map.entry(EntityTypes.COW.key(), Cow::new),
+            Map.entry(EntityTypes.COW.key(), CowEntity::new),
             Map.entry(EntityTypes.CREAKING.key(), Creaking::new),
-            Map.entry(EntityTypes.CREEPER.key(), Creeper::new),
+            Map.entry(EntityTypes.CREEPER.key(), CreeperEntity::new),
             Map.entry(EntityTypes.DOLPHIN.key(), Dolphin::new),
             Map.entry(EntityTypes.DONKEY.key(), Donkey::new),
-            Map.entry(EntityTypes.DROWNED.key(), Drowned::new),
+            Map.entry(EntityTypes.DROWNED.key(), DrownedEntity::new),
             Map.entry(EntityTypes.ELDER_GUARDIAN.key(), ElderGuardian::new),
             Map.entry(EntityTypes.ENDER_DRAGON.key(), EnderDragon::new),
-            Map.entry(EntityTypes.ENDERMAN.key(), Enderman::new),
-            Map.entry(EntityTypes.ENDERMITE.key(), Endermite::new),
+            Map.entry(EntityTypes.ENDERMAN.key(), EndermanEntity::new),
+            Map.entry(EntityTypes.ENDERMITE.key(), EndermiteEntity::new),
             Map.entry(EntityTypes.EVOKER.key(), Evoker::new),
             Map.entry(EntityTypes.FOX.key(), Fox::new),
             Map.entry(EntityTypes.FROG.key(), Frog::new),
-            Map.entry(EntityTypes.FROSTBITE.key(), Frostbite::new),
+            Map.entry(EntityTypes.FROSTBITE.key(), FrostbiteEntity::new),
             Map.entry(EntityTypes.GHAST.key(), Ghast::new),
             Map.entry(EntityTypes.GIANT.key(), Giant::new),
             Map.entry(EntityTypes.GLOW_SQUID.key(), GlowSquid::new),
@@ -140,12 +140,12 @@ public final class MobFactories {
             Map.entry(EntityTypes.HAPPY_GHAST.key(), HappyGhast::new),
             Map.entry(EntityTypes.HOGLIN.key(), Hoglin::new),
             Map.entry(EntityTypes.HORSE.key(), Horse::new),
-            Map.entry(EntityTypes.HUSK.key(), Husk::new),
+            Map.entry(EntityTypes.HUSK.key(), HuskEntity::new),
             Map.entry(EntityTypes.ILLUSIONER.key(), Illusioner::new),
             Map.entry(EntityTypes.IRON_GOLEM.key(), IronGolem::new),
             Map.entry(EntityTypes.LLAMA.key(), Llama::new),
-            Map.entry(EntityTypes.MAGMA_CUBE.key(), MagmaCube::new),
-            Map.entry(EntityTypes.MOOSHROOM.key(), Mooshroom::new),
+            Map.entry(EntityTypes.MAGMA_CUBE.key(), MagmaCubeEntity::new),
+            Map.entry(EntityTypes.MOOSHROOM.key(), MooshroomEntity::new),
             Map.entry(EntityTypes.MULE.key(), Mule::new),
             Map.entry(EntityTypes.NAUTILUS.key(), Nautilus::new),
             Map.entry(EntityTypes.OCELOT.key(), Ocelot::new),
@@ -153,7 +153,7 @@ public final class MobFactories {
             Map.entry(EntityTypes.PARCHED.key(), Parched::new),
             Map.entry(EntityTypes.PARROT.key(), Parrot::new),
             Map.entry(EntityTypes.PHANTOM.key(), Phantom::new),
-            Map.entry(EntityTypes.PIG.key(), Pig::new),
+            Map.entry(EntityTypes.PIG.key(), PigEntity::new),
             Map.entry(EntityTypes.PIGLIN.key(), Piglin::new),
             Map.entry(EntityTypes.PIGLIN_BRUTE.key(), PiglinBrute::new),
             Map.entry(EntityTypes.PILLAGER.key(), Pillager::new),
@@ -162,19 +162,19 @@ public final class MobFactories {
             Map.entry(EntityTypes.RABBIT.key(), Rabbit::new),
             Map.entry(EntityTypes.RAVAGER.key(), Ravager::new),
             Map.entry(EntityTypes.SALMON.key(), Salmon::new),
-            Map.entry(EntityTypes.SHEEP.key(), Sheep::new),
+            Map.entry(EntityTypes.SHEEP.key(), SheepEntity::new),
             Map.entry(EntityTypes.SHULKER.key(), Shulker::new),
-            Map.entry(EntityTypes.SILVERFISH.key(), Silverfish::new),
+            Map.entry(EntityTypes.SILVERFISH.key(), SilverfishEntity::new),
             Map.entry(EntityTypes.SKELETON.key(), Skeleton::new),
             Map.entry(EntityTypes.SKELETON_HORSE.key(), SkeletonHorse::new),
-            Map.entry(EntityTypes.SLIME.key(), Slime::new),
+            Map.entry(EntityTypes.SLIME.key(), SlimeEntity::new),
             Map.entry(EntityTypes.SNIFFER.key(), Sniffer::new),
             Map.entry(EntityTypes.SNOW_GOLEM.key(), SnowGolem::new),
-            Map.entry(EntityTypes.SPIDER.key(), Spider::new),
+            Map.entry(EntityTypes.SPIDER.key(), SpiderEntity::new),
             Map.entry(EntityTypes.SQUID.key(), Squid::new),
             Map.entry(EntityTypes.STRAY.key(), Stray::new),
             Map.entry(EntityTypes.STRIDER.key(), Strider::new),
-            Map.entry(EntityTypes.SULFUR_CUBE.key(), SulfurCube::new),
+            Map.entry(EntityTypes.SULFUR_CUBE.key(), SulfurCubeEntity::new),
             Map.entry(EntityTypes.TADPOLE.key(), Tadpole::new),
             Map.entry(EntityTypes.TRADER_LLAMA.key(), TraderLlama::new),
             Map.entry(EntityTypes.TROPICAL_FISH.key(), TropicalFish::new),
@@ -189,7 +189,7 @@ public final class MobFactories {
             Map.entry(EntityTypes.WITHER_SKELETON.key(), WitherSkeleton::new),
             Map.entry(EntityTypes.WOLF.key(), Wolf::new),
             Map.entry(EntityTypes.ZOGLIN.key(), Zoglin::new),
-            Map.entry(EntityTypes.ZOMBIE.key(), Zombie::new),
+            Map.entry(EntityTypes.ZOMBIE.key(), ZombieEntity::new),
             Map.entry(EntityTypes.ZOMBIE_HORSE.key(), ZombieHorse::new),
             Map.entry(EntityTypes.ZOMBIE_NAUTILUS.key(), ZombieNautilus::new),
             Map.entry(EntityTypes.ZOMBIE_VILLAGER.key(), ZombieVillager::new),

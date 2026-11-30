@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Timeline;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:timeline} registry.
  */
+@MinecraftData
 public final class TimelineKeys {
     /**
      * Key for {@code minecraft:day}.
@@ -32,10 +35,10 @@ public final class TimelineKeys {
     public static final TypedKey<Timeline> VILLAGER_SCHEDULE = create("villager_schedule");
 
     private static final List<TypedKey<Timeline>> VALUES = List.of(
-        DAY,
-        EARLY_GAME,
-        MOON,
-        VILLAGER_SCHEDULE
+            DAY,
+            EARLY_GAME,
+            MOON,
+            VILLAGER_SCHEDULE
     );
 
     private TimelineKeys() {

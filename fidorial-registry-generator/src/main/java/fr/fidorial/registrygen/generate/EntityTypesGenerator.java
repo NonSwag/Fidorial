@@ -53,7 +53,6 @@ public final class EntityTypesGenerator {
      * @param entityPackage      package the class is written into, e.g.
      *                           {@code fr.euphyllia.fidorial.server.entity}
      * @param outputDirectory    generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> entities,
@@ -76,6 +75,7 @@ public final class EntityTypesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Every entity type of the targeted Minecraft version.\n\n")
                 .addJavadoc("<p>Network IDs come from Mojang's registry report and hitboxes from\n")
                 .addJavadoc("PrismarineJS's {@code minecraft-data}; do not edit. To change a spawn\n")

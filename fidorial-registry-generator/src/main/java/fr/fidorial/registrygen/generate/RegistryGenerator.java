@@ -1,5 +1,6 @@
 package fr.fidorial.registrygen.generate;
 
+import fr.fidorial.registrygen.model.BlockPropertyCatalog;
 import fr.fidorial.registrygen.model.BlockReportDefinition;
 import fr.fidorial.registrygen.model.PacketCatalogs;
 import fr.fidorial.registrygen.model.PrismarineBlockEntityDefinition;
@@ -86,7 +87,7 @@ public final class RegistryGenerator {
      *
      * @param parser                      registry report parser
      * @param tagReportParser             vanilla tag file parser
-     * @param datapackRegistryDiscoverer      scanner that discovers datapack-driven registries missing from the report
+     * @param datapackRegistryDiscoverer  scanner that discovers datapack-driven registries missing from the report
      * @param dataGenerator               marker-interface generator
      * @param keysGenerator               typed registry-entry key generator
      * @param datasetGenerator            runtime registry dataset generator
@@ -354,6 +355,19 @@ public final class RegistryGenerator {
     }
 
     /**
+     * Generates {@code BlockProperties} from Mojang's {@code blocks.json} report.
+     *
+     * @param blocksJson      path to Mojang's {@code blocks.json}
+     * @param outputDirectory generated Java source root
+     * @param blockPackage    package of {@code BlockProperty}, where the class is written
+     * @throws IOException if parsing or source generation fails
+     */
+    public void generateBlockProperties(final Path blocksJson, final Path outputDirectory, final String blockPackage) throws IOException {
+        final List<BlockReportDefinition> blocks = blockReportParser.parse(blocksJson);
+        new BlockPropertiesGenerator().generate(BlockPropertyCatalog.of(blocks), blockPackage, outputDirectory);
+    }
+
+    /**
      * Generates {@code ItemProperties} from Mojang's item registry and Prismarine's
      * items report.
      *
@@ -365,7 +379,6 @@ public final class RegistryGenerator {
      * @param outputDirectory     generated Java source root
      * @param registryDataPackage package the generated class is written into
      * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
-     *
      * @throws IOException if parsing or source generation fails
      */
     public void generateItemProperties(final Path registriesJson,
@@ -417,7 +430,6 @@ public final class RegistryGenerator {
      * @param registryDataPackage        package the class is written into
      * @param blockTypeKeysPackage       package holding {@code BlockTypeKeys}
      * @param blockEntityTypeKeysPackage package holding {@code BlockEntityTypeKeys}
-     *
      * @throws IOException if a report cannot be read or the class cannot be written
      */
     public void generateBlockEntityTypeBlocks(final Path registriesJson,
@@ -465,7 +477,6 @@ public final class RegistryGenerator {
      * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
      * @param outputDirectory        generated Java source root
      * @param entityPackage          package the class is written into
-     *
      * @throws IOException if parsing or source generation fails, or if the entity
      *                     registry is absent from the report
      */
@@ -506,7 +517,6 @@ public final class RegistryGenerator {
      * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
      * @param outputDirectory        generated Java source root
      * @param registryDataPackage    package the generated class is written into
-     *
      * @throws IOException if parsing or source generation fails
      */
     public void generateEntityProperties(final Path registriesJson,

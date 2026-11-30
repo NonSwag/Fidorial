@@ -42,7 +42,8 @@ public final class CommonCodecs {
             return DataResult.success(UUID.fromString(uuid.strip()));
         } catch (final IllegalArgumentException e) {
             return DataResult.error(() -> "Not a valid UUID: " + uuid);
-    }}, UUID::toString);
+        }
+    }, UUID::toString);
 
     public static final Codec<Key> KEY_CODEC = Codec.STRING.comapFlatMap(
             s -> Key.parseable(s)

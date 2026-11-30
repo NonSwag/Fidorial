@@ -96,8 +96,8 @@ public interface WritableRegistry<T> extends Registry<T> {
     /**
      * Adds an entry to a tag, creating the tag if needed.
      *
-     * @param tag the tag
-     * @param key the key of the entry
+     * @param tag   the tag
+     * @param key   the key of the entry
      * @param owner the plugin registering it
      * @return {@code true} if the entry was added, {@code false} if it already belonged to the tag
      * @throws IllegalArgumentException if nothing is registered under {@code key}
@@ -108,8 +108,8 @@ public interface WritableRegistry<T> extends Registry<T> {
     /**
      * Removes an entry from a tag.
      *
-     * @param tag the tag
-     * @param key the key of the entry
+     * @param tag   the tag
+     * @param key   the key of the entry
      * @param owner the plugin
      * @return {@code true} if the entry was removed, {@code false} if it did not belong to the tag
      * @since 0.1.0

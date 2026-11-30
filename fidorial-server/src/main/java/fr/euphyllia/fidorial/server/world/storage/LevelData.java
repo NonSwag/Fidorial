@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.world.ChunkGeneratorConfig;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleValues;
+import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixerType;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
 import fr.euphyllia.fidorial.server.world.weather.WeatherState;
@@ -46,6 +47,8 @@ import static fr.euphyllia.fidorial.server.world.storage.util.BinaryTags.writeLi
 public final class LevelData {
 
     private static final String DIMENSIONS = "dimensions";
+    // the biome source of the End, which takes no parameter list
+    private static final Key END_BIOME_SOURCE = Key.key("the_end");
     private static final String WORLD_CLOCKS = "WorldClocks";
     private static final List<String> DIFFICULTIES = List.of("peaceful", "easy", "normal", "hard");
 
@@ -414,6 +417,36 @@ public final class LevelData {
                 .getString("type");
     }
 
+    /**
+     * {@return the noise settings saved for a dimension generated from noise, e.g. {@code minecraft:amplified}, or
+     * {@code null} when none is saved}
+     */
+    public @Nullable Key savedNoiseSettings(final Key dimension) {
+        return savedKey(worldGenSettings.getCompound(DIMENSIONS)
+                .getCompound(dimension.asString())
+                .getCompound("generator")
+                .getString("settings"));
+    }
+
+    /**
+     * {@return the biome preset saved for a dimension generated from noise, e.g. {@code minecraft:overworld}, or
+     * {@link EndBiomes#PRESET} for the biome source of the End, or {@code null} when none is saved}
+     */
+    public @Nullable Key savedBiomePreset(final Key dimension) {
+        final CompoundBinaryTag source = worldGenSettings.getCompound(DIMENSIONS)
+                .getCompound(dimension.asString())
+                .getCompound("generator")
+                .getCompound("biome_source");
+        if (END_BIOME_SOURCE.equals(savedKey(source.getString("type")))) {
+            return EndBiomes.PRESET;
+        }
+        return savedKey(source.getString("preset"));
+    }
+
+    private static @Nullable Key savedKey(final String id) {
+        return id.isEmpty() || !Key.parseable(id) ? null : Key.key(id);
+    }
+
     private CompoundBinaryTag buildWorldGenSettings() {
         final CompoundBinaryTag.Builder wgs = CompoundBinaryTag.builder().put(worldGenSettings);
         wgs.putLong("seed", seed);
@@ -466,10 +499,7 @@ public final class LevelData {
             case ChunkGeneratorConfig.Noise(final Key settings, final Key biomeSourcePreset) -> CompoundBinaryTag.builder()
                     .putString("type", "minecraft:noise")
                     .putString("settings", settings.asString())
-                    .put("biome_source", CompoundBinaryTag.builder()
-                            .putString("type", "minecraft:multi_noise")
-                            .putString("preset", biomeSourcePreset.asString())
-                            .build())
+                    .put("biome_source", biomeSource(biomeSourcePreset))
                     .build();
         };
     }
@@ -477,6 +507,18 @@ public final class LevelData {
     private static int parseDifficulty(final String name) {
         final int id = DIFFICULTIES.indexOf(name);
         return id < 0 ? 2 : id;
+    }
+
+    private static CompoundBinaryTag biomeSource(final Key preset) {
+        if (EndBiomes.PRESET.equals(preset)) {
+            return CompoundBinaryTag.builder()
+                    .putString("type", END_BIOME_SOURCE.asString())
+                    .build();
+        }
+        return CompoundBinaryTag.builder()
+                .putString("type", "minecraft:multi_noise")
+                .putString("preset", preset.asString())
+                .build();
     }
 
     private static String difficultyName(final int id) {

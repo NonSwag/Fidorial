@@ -5,6 +5,15 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 public final class Main {
 
+    private static final String ADVENTURE_WARN_LEGACY_FORMATTING = "net.kyori.adventure.text.warnWhenLegacyFormattingDetected";
+
+    static {
+        // warn by default when legacy formatting is detected; set before Adventure reads its properties
+        if (System.getProperty(ADVENTURE_WARN_LEGACY_FORMATTING) == null) {
+            System.setProperty(ADVENTURE_WARN_LEGACY_FORMATTING, "true");
+        }
+    }
+
     private static final ComponentLogger LOGGER = ComponentLogger.logger(Main.class);
 
     private Main() {

@@ -12,40 +12,56 @@ import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
 import fr.euphyllia.fidorial.server.lifecycle.ServiceRegistrar;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockUpdatePacket;
 import fr.euphyllia.fidorial.server.registry.RegistryModule;
+import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import fr.euphyllia.fidorial.server.schedulers.DayNightThread;
 import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.schedulers.WorkerModule;
 import fr.euphyllia.fidorial.server.schedulers.tick.ServerTickRates;
-import fr.euphyllia.fidorial.server.world.block.redstone.TrappedChestBlock;
+import fr.euphyllia.fidorial.server.world.block.blockentity.TickingBlockEntities;
+import fr.euphyllia.fidorial.server.world.block.chest.TrappedChestBlock;
+import fr.euphyllia.fidorial.server.world.block.hopper.Hoppers;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingEngine;
 import fr.euphyllia.fidorial.server.world.fluid.FluidEngine;
 import fr.euphyllia.fidorial.server.world.gamerule.FidorialGameRules;
+import fr.euphyllia.fidorial.server.world.generation.NoiseChunkGenerator;
+import fr.euphyllia.fidorial.server.world.generation.NoiseTerrainService;
+import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
+import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
+import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.redstone.FidorialRedstoneEngine;
 import fr.euphyllia.fidorial.server.world.redstone.MovingPistons;
+import fr.euphyllia.fidorial.server.world.storage.Dimension;
+import fr.euphyllia.fidorial.server.world.storage.LevelData;
 import fr.euphyllia.fidorial.server.world.structure.StructureService;
 import fr.euphyllia.fidorial.server.world.structure.gen.RegistryBlockValidator;
+import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
 import fr.euphyllia.fidorial.server.world.weather.WeatherEngine;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.gamerule.GameRules;
-import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.GameRule;
-import fr.fidorial.registry.keys.BlockTypeTagKeys;
+import fr.fidorial.registry.keys.BlockEntityTypeKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.service.ServiceRegistry;
 import fr.fidorial.world.World;
 import fr.fidorial.world.WorldManager;
 import fr.fidorial.world.WorldSpec;
+import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import fr.fidorial.world.dimension.types.VanillaDimensionTypes;
+import fr.fidorial.world.farming.FarmingBehaviour;
 import fr.fidorial.world.farming.FarmingEngine;
+import fr.fidorial.world.farming.FarmingWorld;
 import fr.fidorial.world.fluid.FluidManager;
-import fr.fidorial.world.fluid.FluidType;
+import fr.fidorial.world.generation.NoiseTerrains;
+import fr.fidorial.world.redstone.RedstoneBehaviour;
 import fr.fidorial.world.redstone.RedstoneEngine;
 import fr.fidorial.world.redstone.RedstoneWorld;
 import fr.fidorial.world.structure.StructureManager;
@@ -57,6 +73,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -69,13 +86,18 @@ public final class WorldModule implements ServerModule, WorldManager {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(WorldModule.class);
 
+    private static final Key FLAT_GENERATOR = Key.key("flat");
+    private static final Key NOISE_GENERATOR = Key.key("noise");
+
     private final ServiceRegistry services;
     private final RegistryModule registries;
     private final PlayerList online;
     private final ServerWorldManager manager;
     private final StructureService structures;
+    private final NoiseTerrainService noiseTerrains;
     private final WeatherEngine weather;
     private final FluidEngine fluids;
+    private final ScheduledTickEngine ticks;
     private final FidorialGameRules gameRules;
     private final DayNightThread dayNight;
     private final ServerTickRates tickRates;
@@ -87,7 +109,9 @@ public final class WorldModule implements ServerModule, WorldManager {
     private final FidorialRedstoneEngine redstone;
     private final FidorialFarmingEngine farming;
     private final MovingPistons movingPistons;
+    private final TickingBlockEntities tickingBlockEntities;
     private final AtomicBoolean unloadingChunks = new AtomicBoolean(false);
+    private final long generationCacheNanos;
 
     public WorldModule(
             final ServerConfiguration config, final EventBus events, final ServiceRegistry services,
@@ -95,6 +119,7 @@ public final class WorldModule implements ServerModule, WorldManager {
             final EntityModule entities, final DebugModule debug) throws IOException {
         this.services = services;
         this.registries = registries;
+        this.generationCacheNanos = TimeUnit.SECONDS.toNanos(config.general().generationCacheSeconds());
         this.online = players.connections();
 
         this.manager = ServerWorldManager.openOrCreate(
@@ -102,8 +127,10 @@ public final class WorldModule implements ServerModule, WorldManager {
                 config.worlds().initialEnabledPacks(), WorldConfigurationContainer.load(ServerConfiguration.DIRECTORY));
         this.structures = new StructureService(
                 config.worlds().path().resolve("datapacks"), new RegistryBlockValidator(registries.blocks()));
+        this.noiseTerrains = newNoiseTerrains(registries, manager, structures);
         this.weather = new WeatherEngine(manager);
-        this.fluids = new FluidEngine(manager, scheduler.regionizer(), registries.blockStates());
+        this.fluids = new FluidEngine(scheduler.regionizer(), world -> redstone().world(world));
+        this.ticks = new ScheduledTickEngine(manager, scheduler.regionizer());
         this.gameRules = new FidorialGameRules(manager.levelData(), events);
         this.dayNight = new DayNightThread(manager, registries.registry(RegistryKey.WORLD_CLOCK));
         this.tickRates = new ServerTickRates(scheduler.regionizer(), dayNight, weather);
@@ -118,12 +145,13 @@ public final class WorldModule implements ServerModule, WorldManager {
                 registries.blockStates(),
                 (world, pos, stateId) -> world.sendToChunkViewers(
                         pos.chunk().key(), new ClientboundBlockUpdatePacket(pos, stateId)),
-                fluids::notifyBlockChanged,
                 light::queueBlockChange);
         this.regionizer = scheduler.regionizer();
         this.redstone = new FidorialRedstoneEngine(
                 manager, regionizer, registries.blockStates(), registries.redstone(), blockEdits);
         this.movingPistons = new MovingPistons(manager, regionizer, registries.redstone(), world -> redstone().world(world));
+        this.tickingBlockEntities = new TickingBlockEntities(manager, regionizer);
+        tickingBlockEntities.register(BlockEntityTypeKeys.HOPPER, Hoppers.INSTANCE);
         this.farming = new FidorialFarmingEngine(
                 manager, regionizer, registries.blockStates(), registries.farming(), blockEdits,
                 registries.serverRegistries(), online::players);
@@ -133,24 +161,82 @@ public final class WorldModule implements ServerModule, WorldManager {
         manager.setStructureService(structures);
         manager.setChunkLoader(scheduler.chunkWorker());
         manager.setLightDispatcher(light);
-        manager.setChunkReadListener(movingPistons::resume);
+        manager.setChunkLoadListener((world, column) -> {
+            movingPistons.resume(world, column);
+            ticks.resume(world, column);
+            tickingBlockEntities.resume(world, column);
+        });
+        manager.setBlockEntityListener(tickingBlockEntities::placed);
+        manager.setTicks(ticks);
+        ticks.setBlockRunner(this::runBlockTick);
+        ticks.setFluidRunner(fluids::tick);
         manager.setEntityBridge(entities.ids()::allocate, entities.spawnBridge());
         manager.setDefaultWorld(config.worlds().defaultWorld());
-        manager.setDefaultGenerator(new ServiceBackedChunkGenerator(
-                services, FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD)));
-        fluids.setLightHook(light::queueBlockChange);
+        manager.setDefaultGenerator(new ServiceBackedChunkGenerator(services, overworldGenerator()));
         fluids.setDebugEvents(debug.gameEvents());
         blockEdits.setDebugEvents(debug.gameEvents());
         blockEdits.setRedstoneNotifier(this::redstoneBlockChanged);
         blockEdits.setChangeListener(this::farmingBlockChanged);
-        fluids.setRedstoneHook(this::fluidBlockChanged);
-        fluids.setWashHook(this::washedAway);
         players.blockViewers().setListener(this::viewersChanged);
         gameRules.addListener(this::syncGameRule);
     }
 
+    private static NoiseTerrainService newNoiseTerrains(final RegistryModule registries, final ServerWorldManager manager,
+                                                        final StructureService structures) {
+        final ServerRegistry<BlockType> blocks = registries.registry(RegistryKey.BLOCK);
+        final ServerRegistry<BiomeDefinition> biomes = registries.registry(RegistryKey.BIOME);
+        final ServerRegistry<DimensionTypeDefinition> dimensionTypes = registries.registry(RegistryKey.DIMENSION_TYPE);
+        final NoiseChunkGenerator.Environment environment = new NoiseChunkGenerator.Environment(
+                WorldgenData.bundled(), new BlockLookup(blocks::isTagged),
+                id -> biomes.data(TypedKey.withRegistry(RegistryKey.BIOME, id)),
+                key -> structures.registry().templateIfProvided(key));
+        return new NoiseTerrainService(environment, key -> {
+            final TypedKey<DimensionTypeDefinition> typeKey = TypedKey.withRegistry(RegistryKey.DIMENSION_TYPE, key);
+            return dimensionTypes.contains(typeKey) ? dimensionTypes.get(typeKey) : VanillaDimensionTypes.OVERWORLD;
+        }, () -> manager.levelData().seed);
+    }
+
+    /**
+     * {@return the generator of the overworld when no plugin provides one: the noise settings saved with the world,
+     * the default ones for a new world, or the flat cobblestone of a world saved flat}
+     */
+    private ChunkGenerator overworldGenerator() {
+        final Key overworld = Dimension.OVERWORLD.id();
+        if (FLAT_GENERATOR.equals(savedGeneratorType(overworld))) {
+            return FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);
+        }
+        return noiseGenerator(overworld, NoiseTerrainService.OVERWORLD, NoiseTerrainService.OVERWORLD);
+    }
+
+    /**
+     * {@return the generator of a dimension made from noise}: the noise settings and biome preset saved for it when
+     * this server knows them, the given ones otherwise
+     *
+     * @param defaultSettings the noise settings of a new save
+     * @param defaultPreset   the biome preset of a new save
+     */
+    private ChunkGenerator noiseGenerator(final Key dimension, final Key defaultSettings, final Key defaultPreset) {
+        final LevelData saved = manager.levelData();
+        Key settings = defaultSettings;
+        Key preset = defaultPreset;
+        final Key savedSettings = saved.savedNoiseSettings(dimension);
+        final Key savedPreset = saved.savedBiomePreset(dimension);
+        if (NOISE_GENERATOR.equals(savedGeneratorType(dimension)) && savedSettings != null && savedPreset != null
+                && noiseTerrains.knows(savedSettings, savedPreset)) {
+            settings = savedSettings;
+            preset = savedPreset;
+        }
+        return noiseTerrains.newGenerator(settings, preset, saved.seed);
+    }
+
+    private @Nullable Key savedGeneratorType(final Key dimension) {
+        final String type = manager.levelData().savedGeneratorType(dimension);
+        return Key.parseable(type) ? Key.key(type) : null;
+    }
+
     @Override
     public void registerServices(final ServiceRegistrar services) {
+        services.provide(NoiseTerrains.class, noiseTerrains);
         services.provide(FluidManager.class, fluids);
         services.provide(WeatherManager.class, weather);
         services.provide(GameRules.class, gameRules); // Todo : Currently, plugins cannot implement their own system.
@@ -169,12 +255,19 @@ public final class WorldModule implements ServerModule, WorldManager {
         if (overworld.generator.describeForSave() instanceof ChunkGeneratorConfig.Debug) {
             tickRates.setFrozen(true);
         }
+        overworld.spawnLocation();
+        manager.theNether(noiseGenerator(Dimension.THE_NETHER.id(), NoiseTerrainService.NETHER, NoiseTerrainService.NETHER));
+        manager.theEnd(noiseGenerator(Dimension.THE_END.id(), NoiseTerrainService.END, EndBiomes.PRESET));
         weather.start();
         dayNight.start();
         bossBars.loadFromLevelData();
+        // the order of a game tick: block ticks, fluid ticks, then block events
+        regionizer.registerTickHandler(ticks);
         regionizer.registerTickHandler(redstone.tickHandler());
         // after the scheduled ticks and the block events, where vanilla ticks its block entities
         regionizer.registerTickHandler(movingPistons);
+        // then the block entities ticking on every game tick, such as hoppers
+        regionizer.registerTickHandler(tickingBlockEntities);
         // once every block settled for this game tick: plants grow on a world at rest
         regionizer.registerTickHandler(this::tickFarming);
     }
@@ -186,6 +279,7 @@ public final class WorldModule implements ServerModule, WorldManager {
             return;
         }
         try {
+            manager.expireGenerationCaches(System.nanoTime() - generationCacheNanos);
             manager.saveDirty();
             manager.unloadUnusedChunks().whenComplete((count, failure) -> {
                 if (failure != null) {
@@ -290,6 +384,13 @@ public final class WorldModule implements ServerModule, WorldManager {
         return fluids;
     }
 
+    /**
+     * {@return the ticks scheduled in every world}
+     */
+    public ScheduledTickEngine ticks() {
+        return ticks;
+    }
+
     @Override
     public FidorialGameRules gameRules() {
         return gameRules;
@@ -327,6 +428,13 @@ public final class WorldModule implements ServerModule, WorldManager {
     }
 
     /**
+     * {@return the block entities ticked on every game tick, such as hoppers}
+     */
+    public TickingBlockEntities tickingBlockEntities() {
+        return tickingBlockEntities;
+    }
+
+    /**
      * {@return the redstone engine in effect: the one a plugin provides, the server's otherwise}
      */
     public RedstoneEngine redstone() {
@@ -359,45 +467,37 @@ public final class WorldModule implements ServerModule, WorldManager {
     }
 
     /**
-     * Fluids write their blocks themselves: both redstone and farming are told of what they changed.
+     * Runs a due block tick: the tick of the redstone behaviour of the block, in the redstone of
+     * the engine in effect, then that of its farming behaviour, if it has either.
      */
-    private void fluidBlockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
-                                   final BlockState current) {
-        redstoneBlockChanged(world, pos, previous, current);
-        farmingBlockChanged(world, pos, previous, current);
-    }
-
-    /**
-     * Tells whether a fluid uproots a block: one taking part in farming and tagged as washed away
-     * by fluids. Water carries its harvest off, lava leaves nothing of it.
-     */
-    private boolean washedAway(final ServerWorld world, final BlockPosition pos, final BlockState block, final FluidType fluid) {
-        if (registries.farming().behaviourOrNull(block.name()) == null
-                || !registries.registry(RegistryKey.BLOCK).isTagged(block.name(), BlockTypeTagKeys.WASHED_AWAY_BY_FLUIDS)) {
-            return false;
+    private void runBlockTick(final ServerWorld world, final BlockPosition pos, final TypedKey<BlockType> block) {
+        final RedstoneWorld redstoneWorld = redstone().world(world);
+        final BlockData state = redstoneWorld.blockAt(pos);
+        if (state == null || !state.key().equals(block)) {
+            return; // unloaded, or replaced since: the tick is dropped
         }
-        if (fluid == FluidType.WATER) {
-            farming().world(world).harvest(pos, null, ItemStack.EMPTY);
+        final RedstoneBehaviour behaviour = registries.redstone().behaviourOrNull(block);
+        if (behaviour != null) {
+            behaviour.tick(redstoneWorld, pos, state);
         }
-        return true;
+        final FarmingBehaviour plant = registries.farming().behaviourOrNull(block);
+        if (plant != null) {
+            final FarmingWorld farmingWorld = farming().world(world);
+            final BlockData still = farmingWorld.blockAt(pos);
+            if (still != null && still.key().equals(block)) {
+                plant.tick(farmingWorld, pos, still);
+            }
+        }
     }
 
     private void farmingBlockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
                                      final BlockState current) {
-        final BlockData before = registries.blockStates().resolve(previous);
-        final BlockData after = registries.blockStates().resolve(current);
-        if (before != null && after != null) {
-            farming().world(world).blockChanged(pos, before, after);
-        }
+        farming().world(world).blockChanged(pos, previous.data(), current.data());
     }
 
     private void redstoneBlockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
                                       final BlockState current) {
-        final BlockData before = registries.blockStates().resolve(previous);
-        final BlockData after = registries.blockStates().resolve(current);
-        if (before != null && after != null) {
-            redstone().world(world).blockChanged(pos, before, after);
-        }
+        redstone().world(world).blockChanged(pos, previous.data(), current.data());
     }
 
     private void viewersChanged(final Key worldKey, final BlockPosition pos, final int previous, final int current) {

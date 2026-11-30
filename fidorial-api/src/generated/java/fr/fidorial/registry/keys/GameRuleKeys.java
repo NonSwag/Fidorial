@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.GameRule;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:game_rule} registry.
  */
+@MinecraftData
 public final class GameRuleKeys {
     /**
      * Key for {@code minecraft:advance_time}.
@@ -307,65 +310,65 @@ public final class GameRuleKeys {
     public static final TypedKey<GameRule> WATER_SOURCE_CONVERSION = create("water_source_conversion");
 
     private static final List<TypedKey<GameRule>> VALUES = List.of(
-        ADVANCE_TIME,
-        ADVANCE_WEATHER,
-        ALLOW_ENTERING_NETHER_USING_PORTALS,
-        BLOCK_DROPS,
-        BLOCK_EXPLOSION_DROP_DECAY,
-        COMMAND_BLOCK_OUTPUT,
-        COMMAND_BLOCKS_WORK,
-        DROWNING_DAMAGE,
-        ELYTRA_MOVEMENT_CHECK,
-        ENDER_PEARLS_VANISH_ON_DEATH,
-        ENTITY_DROPS,
-        FALL_DAMAGE,
-        FIRE_DAMAGE,
-        FIRE_SPREAD_RADIUS_AROUND_PLAYER,
-        FORGIVE_DEAD_PLAYERS,
-        FREEZE_DAMAGE,
-        GLOBAL_SOUND_EVENTS,
-        IMMEDIATE_RESPAWN,
-        KEEP_INVENTORY,
-        LAVA_SOURCE_CONVERSION,
-        LIMITED_CRAFTING,
-        LOCATOR_BAR,
-        LOG_ADMIN_COMMANDS,
-        MAX_BLOCK_MODIFICATIONS,
-        MAX_COMMAND_FORKS,
-        MAX_COMMAND_SEQUENCE_LENGTH,
-        MAX_ENTITY_CRAMMING,
-        MAX_MINECART_SPEED,
-        MAX_SNOW_ACCUMULATION_HEIGHT,
-        MOB_DROPS,
-        MOB_EXPLOSION_DROP_DECAY,
-        MOB_GRIEFING,
-        NATURAL_HEALTH_REGENERATION,
-        PLAYER_MOVEMENT_CHECK,
-        PLAYERS_NETHER_PORTAL_CREATIVE_DELAY,
-        PLAYERS_NETHER_PORTAL_DEFAULT_DELAY,
-        PLAYERS_SLEEPING_PERCENTAGE,
-        PROJECTILES_CAN_BREAK_BLOCKS,
-        PVP,
-        RAIDS,
-        RANDOM_TICK_SPEED,
-        REDUCED_DEBUG_INFO,
-        RESPAWN_RADIUS,
-        SEND_COMMAND_FEEDBACK,
-        SHOW_ADVANCEMENT_MESSAGES,
-        SHOW_DEATH_MESSAGES,
-        SPAWN_MOBS,
-        SPAWN_MONSTERS,
-        SPAWN_PATROLS,
-        SPAWN_PHANTOMS,
-        SPAWN_WANDERING_TRADERS,
-        SPAWN_WARDENS,
-        SPAWNER_BLOCKS_WORK,
-        SPECTATORS_GENERATE_CHUNKS,
-        SPREAD_VINES,
-        TNT_EXPLODES,
-        TNT_EXPLOSION_DROP_DECAY,
-        UNIVERSAL_ANGER,
-        WATER_SOURCE_CONVERSION
+            ADVANCE_TIME,
+            ADVANCE_WEATHER,
+            ALLOW_ENTERING_NETHER_USING_PORTALS,
+            BLOCK_DROPS,
+            BLOCK_EXPLOSION_DROP_DECAY,
+            COMMAND_BLOCK_OUTPUT,
+            COMMAND_BLOCKS_WORK,
+            DROWNING_DAMAGE,
+            ELYTRA_MOVEMENT_CHECK,
+            ENDER_PEARLS_VANISH_ON_DEATH,
+            ENTITY_DROPS,
+            FALL_DAMAGE,
+            FIRE_DAMAGE,
+            FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+            FORGIVE_DEAD_PLAYERS,
+            FREEZE_DAMAGE,
+            GLOBAL_SOUND_EVENTS,
+            IMMEDIATE_RESPAWN,
+            KEEP_INVENTORY,
+            LAVA_SOURCE_CONVERSION,
+            LIMITED_CRAFTING,
+            LOCATOR_BAR,
+            LOG_ADMIN_COMMANDS,
+            MAX_BLOCK_MODIFICATIONS,
+            MAX_COMMAND_FORKS,
+            MAX_COMMAND_SEQUENCE_LENGTH,
+            MAX_ENTITY_CRAMMING,
+            MAX_MINECART_SPEED,
+            MAX_SNOW_ACCUMULATION_HEIGHT,
+            MOB_DROPS,
+            MOB_EXPLOSION_DROP_DECAY,
+            MOB_GRIEFING,
+            NATURAL_HEALTH_REGENERATION,
+            PLAYER_MOVEMENT_CHECK,
+            PLAYERS_NETHER_PORTAL_CREATIVE_DELAY,
+            PLAYERS_NETHER_PORTAL_DEFAULT_DELAY,
+            PLAYERS_SLEEPING_PERCENTAGE,
+            PROJECTILES_CAN_BREAK_BLOCKS,
+            PVP,
+            RAIDS,
+            RANDOM_TICK_SPEED,
+            REDUCED_DEBUG_INFO,
+            RESPAWN_RADIUS,
+            SEND_COMMAND_FEEDBACK,
+            SHOW_ADVANCEMENT_MESSAGES,
+            SHOW_DEATH_MESSAGES,
+            SPAWN_MOBS,
+            SPAWN_MONSTERS,
+            SPAWN_PATROLS,
+            SPAWN_PHANTOMS,
+            SPAWN_WANDERING_TRADERS,
+            SPAWN_WARDENS,
+            SPAWNER_BLOCKS_WORK,
+            SPECTATORS_GENERATE_CHUNKS,
+            SPREAD_VINES,
+            TNT_EXPLODES,
+            TNT_EXPLOSION_DROP_DECAY,
+            UNIVERSAL_ANGER,
+            WATER_SOURCE_CONVERSION
     );
 
     private GameRuleKeys() {

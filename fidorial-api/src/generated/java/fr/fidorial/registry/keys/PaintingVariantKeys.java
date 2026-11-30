@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.PaintingVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:painting_variant} registry.
  */
+@MinecraftData
 public final class PaintingVariantKeys {
     /**
      * Key for {@code minecraft:alban}.
@@ -267,57 +270,57 @@ public final class PaintingVariantKeys {
     public static final TypedKey<PaintingVariant> WITHER = create("wither");
 
     private static final List<TypedKey<PaintingVariant>> VALUES = List.of(
-        ALBAN,
-        AZTEC,
-        AZTEC2,
-        BACKYARD,
-        BAROQUE,
-        BOMB,
-        BOUQUET,
-        BURNING_SKULL,
-        BUST,
-        CAVEBIRD,
-        CHANGING,
-        COTAN,
-        COURBET,
-        CREEBET,
-        DENNIS,
-        DONKEY_KONG,
-        EARTH,
-        ENDBOSS,
-        FERN,
-        FIGHTERS,
-        FINDING,
-        FIRE,
-        GRAHAM,
-        HUMBLE,
-        KEBAB,
-        LOWMIST,
-        MATCH,
-        MEDITATIVE,
-        ORB,
-        OWLEMONS,
-        PASSAGE,
-        PIGSCENE,
-        PLANT,
-        POINTER,
-        POND,
-        POOL,
-        PRAIRIE_RIDE,
-        SEA,
-        SKELETON,
-        SKULL_AND_ROSES,
-        STAGE,
-        SUNFLOWERS,
-        SUNSET,
-        TIDES,
-        UNPACKED,
-        VOID,
-        WANDERER,
-        WASTELAND,
-        WATER,
-        WIND,
-        WITHER
+            ALBAN,
+            AZTEC,
+            AZTEC2,
+            BACKYARD,
+            BAROQUE,
+            BOMB,
+            BOUQUET,
+            BURNING_SKULL,
+            BUST,
+            CAVEBIRD,
+            CHANGING,
+            COTAN,
+            COURBET,
+            CREEBET,
+            DENNIS,
+            DONKEY_KONG,
+            EARTH,
+            ENDBOSS,
+            FERN,
+            FIGHTERS,
+            FINDING,
+            FIRE,
+            GRAHAM,
+            HUMBLE,
+            KEBAB,
+            LOWMIST,
+            MATCH,
+            MEDITATIVE,
+            ORB,
+            OWLEMONS,
+            PASSAGE,
+            PIGSCENE,
+            PLANT,
+            POINTER,
+            POND,
+            POOL,
+            PRAIRIE_RIDE,
+            SEA,
+            SKELETON,
+            SKULL_AND_ROSES,
+            STAGE,
+            SUNFLOWERS,
+            SUNSET,
+            TIDES,
+            UNPACKED,
+            VOID,
+            WANDERER,
+            WASTELAND,
+            WATER,
+            WIND,
+            WITHER
     );
 
     private PaintingVariantKeys() {

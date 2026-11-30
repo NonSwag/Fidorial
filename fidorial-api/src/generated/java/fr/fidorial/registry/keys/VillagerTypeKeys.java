@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.VillagerType;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:villager_type} registry.
  */
+@MinecraftData
 public final class VillagerTypeKeys {
     /**
      * Key for {@code minecraft:desert}.
@@ -47,13 +50,13 @@ public final class VillagerTypeKeys {
     public static final TypedKey<VillagerType> TAIGA = create("taiga");
 
     private static final List<TypedKey<VillagerType>> VALUES = List.of(
-        DESERT,
-        JUNGLE,
-        PLAINS,
-        SAVANNA,
-        SNOW,
-        SWAMP,
-        TAIGA
+            DESERT,
+            JUNGLE,
+            PLAINS,
+            SAVANNA,
+            SNOW,
+            SWAMP,
+            TAIGA
     );
 
     private VillagerTypeKeys() {

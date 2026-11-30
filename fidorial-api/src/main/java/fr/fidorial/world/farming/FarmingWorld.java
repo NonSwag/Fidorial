@@ -127,7 +127,7 @@ public interface FarmingWorld extends BlockGetter {
      * @param position where the block is
      * @param state    the new state
      * @return {@code false} if the block already held that state, its chunk is not loaded, or the
-     *         calling thread does not own it
+     * calling thread does not own it
      * @since 0.1.0
      */
     boolean setBlock(BlockPosition position, BlockData state);
@@ -142,7 +142,7 @@ public interface FarmingWorld extends BlockGetter {
      * @param grown      the state to write at {@code target}
      * @param fertilized {@code true} if a fertilizer causes the growth
      * @return {@code false} if a listener cancelled the growth, or the block could not be
-     *         {@linkplain #setBlock written}
+     * {@linkplain #setBlock written}
      * @since 0.1.0
      */
     boolean grow(BlockPosition plant, BlockPosition target, BlockData grown, boolean fertilized);
@@ -166,7 +166,7 @@ public interface FarmingWorld extends BlockGetter {
      *
      * @param position where the block is
      * @return {@code false} if there was nothing to break, its chunk is not loaded, or the calling
-     *         thread does not own it
+     * thread does not own it
      * @since 0.1.0
      */
     boolean destroy(BlockPosition position);
@@ -198,8 +198,8 @@ public interface FarmingWorld extends BlockGetter {
 
     /**
      * Schedules a call to {@link FarmingBehaviour#tick}, once {@code delay} game ticks have
-     * elapsed. The tick only runs if the block is still of the same type by then, and is lost if
-     * the server stops before.
+     * elapsed, through the {@linkplain World#ticks() ticks of the world}: saved with its chunk. The
+     * tick only runs if the block is still of the same type by then.
      *
      * @param position the block to tick
      * @param delay    the number of game ticks to wait, {@code 1} for the next tick

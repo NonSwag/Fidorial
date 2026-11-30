@@ -6,7 +6,7 @@
     <em>Fidorial est un projet indépendant, non affilié, associé ou approuvé par Mojang Studios ou Microsoft. Minecraft est une marque de Mojang Studios, propriété de Microsoft.</em>
 </p>
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4_snapshot_8-purple.svg)](https://github.com/Euphillya/Fidorial)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.4_pre--release_2-purple.svg)](https://github.com/Euphillya/Fidorial)
 [![Java](https://img.shields.io/badge/Java-25+-orange.svg)](https://www.oracle.com/java/)
 [![Licence](https://img.shields.io/badge/license-MIT%20%2F%20GPLv3-blue)](LICENCE.md)
 [![Serveurs](https://img.shields.io/endpoint?url=https%3A%2F%2Ffaststats.dev%2Fapi%2Fshields%2Ffidorial%3Fmetric%3Dservers&style=flat)](https://faststats.dev/project/fidorial)
@@ -30,7 +30,7 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 **Protocole & réseau**
 
-- Implémentation maison de Minecraft **26.4 Snapshot 8** (protocole **1073742170**) : handshake, status, login,
+- Implémentation maison de Minecraft **26.4 Pre-Release 2** (protocole **1073742174**) : handshake, status, login,
   configuration, play
 - Authentification Mojang, chiffrement et compression des paquets ; mode hors-ligne pour les tests
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
@@ -40,8 +40,10 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 - Plusieurs mondes, persistance au format Anvil (region files, NBT), chargement asynchrone des chunks et streaming
   autour des joueurs
-- Générateur superflat par défaut ; les plugins fournissent le leur via le service `WorldGenerator`
-- Pose et casse de blocs, block entities, conteneurs et ender chests, explosions
+- Overworld généré à partir de bruit : terrain modelé par des fonctions de densité, biomes multi-bruit, aquifères, règles de surface, sculpteurs, minerais, arbres, plantes, géodes, concrétions, crevasses et glace ; les plugins l'interrogent via le service `NoiseTerrains` ou fournissent leur propre `WorldGenerator` (Développé avec Claude AI, l'algorithme complet est dérivé de minecraft.wiki, mais n'est pas comme en vanilla). Aucune structure ne sera ajoutée à Fidorial pour des raisons de droits d'auteur. Si vous souhaitez en ajouter, vous devez créer un datapack vous-même.
+- Pose et casse de blocs, block entities, conteneurs, ender chests, coffres (piégés et en cuivre compris) qui
+  s'assemblent en grands coffres, et tonneaux de 1 à 6 rangées réglées par monde (le choix des rangées est inspiré
+  de Purpur), avec comparateurs et loot tables, explosions
 - Simulation de l'eau et de la lave : sources, écoulement vertical prioritaire, perte de niveau propre à chaque fluide,
   interaction obsidienne/cobblestone
 - Moteur de lumière (blocs et ciel)
@@ -59,6 +61,8 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
   pathfinding A\* sur un pool de threads dédié
 - Combat : dégâts, knockback, mort, respawn, interrupteur PvP
 - Quatre modes de jeu, inventaire créatif, persistance par joueur de l'inventaire, de l'ender chest et des données
+- Ender chests de 1 à 6 rangées choisies par permission (`fidorial.enderchest.rows.<one…six>`, inspiré de Purpur),
+  les rangées qu'un joueur ne voit plus étant vidées ou gardées selon la configuration
 - Chat, boss bars, sons et traductions (`en_us`, `fr_fr`)
 
 **Plateforme**
@@ -66,7 +70,7 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 - Scheduler régionalisé inspiré de Folia : le monde est découpé en régions indépendantes (32×32 chunks par défaut,
   configurable avec `threading.region-section-shift`), chacune tickée à 20 TPS sur son propre thread
 - Commandes Brigadier, en jeu et dans une console interactive avec complétion et coloration : `/gamemode` (`/gm`),
-  `/weather` (`/w`), `/time`, `/gamerule`, `/summon`, `/tps`, `/op`, `/deop`, `/bossbar`, `/stop` (`/s`)
+  `/weather` (`/w`), `/time`, `/gamerule`, `/summon`, `/tps`, `/tpsbar`, `/op`, `/deop`, `/bossbar`, `/stop` (`/s`)
 - Système de permissions avec liste d'opérateurs et nœuds déclarés par les plugins
 - API de plugins basée sur les modules JPMS, avec [Adventure](https://docs.advntr.dev/) pour tout le texte
 - Harnais de tests scénario exécutés contre un vrai serveur
@@ -74,13 +78,16 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 ## Démarrage
 
-Nécessite **Java 25** ou plus récent.
+Nécessite **Java 25** ou plus récent. Fidorial se compile avec [jpm](https://github.com/java-package-manager/jpm),
+pour l'instant sa version canary (le dernier build de la branche main de jpm, qui a des correctifs qu'aucune version publiée n'a
+encore) ; jpm installe lui-même le JDK :
 
 ```bash
+curl -fsSL https://github.com/java-package-manager/jpm/releases/latest/download/install.sh | JPM_VERSION=canary sh
 git clone https://github.com/Euphillya/Fidorial.git
 cd Fidorial
-./gradlew :fidorial-server:shadowJar
-java -jar fidorial-server/build/libs/Fidorial-*.jar
+jpm build
+java -jar fidorial-server/dist/Fidorial-*.jar
 ```
 
 ## Écrire un plugin
@@ -104,9 +111,13 @@ dependencies {
 | `fidorial-api`                | API publique : événements, services, plugins, commandes, entités, scheduler, registres, types du monde |
 | `fidorial-auth`               | Service de session Mojang et utilitaires de chiffrement                                                |
 | `fidorial-server`             | Le serveur lui-même : réseau, protocole, monde, entités, IA, commandes                                 |
-| `fidorial-registry-generator` | Plugin Gradle générant les registres et catalogues de paquets depuis les data reports vanilla          |
+| `fidorial-registry-generator` | Génère les registres et catalogues de paquets depuis les data reports vanilla (`jpm run generate-registries`) |
 | `fidorial-test-plugin`        | Plugin de référence qui exerce l'API (générateur custom, commandes, tests scénario)                    |
-| `build-logic`                 | Conventions Gradle partagées (Spotless, toolchain)                                                     |
+| `fidorial-build-tools`        | Classpath des scripts de qualité (ErrorProne, étapes Spotless, SpotBugs) ; `scripts/` contient les scripts du build |
+
+`fidorial-build-tools` et `fidorial-registry-generator` sont des modules isolés : chacun est résolu à part, leurs
+dépendances ne changent donc jamais celles du serveur. Le Brigadier de Mojang est patché pour l'interopérabilité
+avec Adventure (`fidorial-server/patches/com.mojang_brigadier.patch`).
 
 Un plugin ne devrait importer que `fidorial-api`. Avoir besoin de quelque chose venant de `fidorial-server`,
 c'est un manque dans l'API — ouvre une issue.
@@ -114,13 +125,16 @@ c'est un manque dans l'API — ouvre une issue.
 ## Développement
 
 ```bash
-./gradlew :fidorial-server:run           # serveur de dev (déploie le plugin de test)
-./gradlew :fidorial-server:testScenarios # tests scénario contre un vrai serveur
-./gradlew spotlessApply                  # formatage (Palantir Java Format)
-./gradlew spotlessCheck                  # ce que la CI vérifie
+jpm build                                    # tous les modules, et fidorial-server/dist/Fidorial-<version>.jar
+jpm test                                     # tests scénario contre un vrai serveur, avec le plugin de test
+(cd fidorial-server && jpm run server)       # serveur de dev dans fidorial-server/run (déploie le plugin de test)
+jpm run format                               # formatage ; `jpm run format --check` est ce que la CI vérifie
+jpm run lint                                 # ErrorProne + NullAway
+jpm run spotbugs                             # SpotBugs, rapport dans fidorial-server/.cache/reports
+jpm run generate-registries                  # régénère les sources et données des registres
 ```
 
-La CI compile sur JDK 25, vérifie le formatage, lance les tests et publie le fat jar : une prerelease à chaque
+La CI compile sur JDK 25, vérifie le formatage, lance les tests, ErrorProne et SpotBugs et publie le jar du serveur : une prerelease à chaque
 push sur `master`, une release stable sur les tags `v*`.
 
 ## Contribuer

@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.world.chunk.AnvilChunkSerializer;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleOverrides;
+import fr.euphyllia.fidorial.server.world.generation.NoiseWorldGenerator;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.EntityRegionStorage;
@@ -21,6 +22,7 @@ import fr.euphyllia.fidorial.server.world.storage.RegionRecompressor;
 import fr.euphyllia.fidorial.server.world.storage.WorldPathsImpl;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.WorldFileFixer;
 import fr.euphyllia.fidorial.server.world.structure.StructureService;
+import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
 import fr.euphyllia.fidorial.server.world.time.WorldTimeEngine;
 import fr.euphyllia.fidorial.server.world.weather.WeatherState;
 import fr.euphyllia.fidorial.server.world.weather.WorldWeather;
@@ -62,7 +64,9 @@ public final class ServerWorldManager implements AutoCloseable {
     private final ThreadedRegionRegionizer scheduler;
     private final Map<Key, ServerWorld> worlds = new ConcurrentHashMap<>();
     private volatile @Nullable LightUpdateDispatcher lightDispatcher;
-    private volatile ServerWorld.@Nullable ChunkReadListener chunkReadListener;
+    private volatile ServerWorld.@Nullable ChunkLoadListener chunkLoadListener;
+    private volatile ServerWorld.@Nullable BlockEntityListener blockEntityListener;
+    private volatile @Nullable ScheduledTickEngine ticks;
     private final BlockStateRegistry blockStates;
     private volatile @Nullable ChunkGenerator defaultGenerator;
     private volatile @Nullable AsyncChunkLoader chunkLoader;
@@ -118,7 +122,7 @@ public final class ServerWorldManager implements AutoCloseable {
                 dimension -> configurations.resolve(dimension).storage().regionCompression();
 
         final AnvilChunkSerializer serializer = new AnvilChunkSerializer();
-        final ChunkStorage storage = new ChunkStorage(paths, serializer, BlockState.withoutProperties(BlockTypeKeys.AIR), BiomeKeys.PLAINS, compression);
+        final ChunkStorage storage = new ChunkStorage(paths, serializer, BlockState.defaultOf(BlockTypeKeys.AIR), BiomeKeys.PLAINS, compression);
 
         final EntityRegionStorage entityStorage = new EntityRegionStorage(paths, compression);
         final AnvilEntitySerializer entitySerializer = new AnvilEntitySerializer();
@@ -151,8 +155,9 @@ public final class ServerWorldManager implements AutoCloseable {
                 : structureService.wrap(dim.id(), generator, seed, configuration.gameplay()::generateStructures);
         levelData.generators.put(dim.id(), new LevelData.DimensionGenerator(dim, effective.describeForSave()));
         final boolean overworld = Dimension.OVERWORLD.id().equals(dim.id());
-        final ServerWorld world = new ServerWorld(dim, storage, entityStorage, entitySerializer, effective, blockStates, scheduler,
-                levelData.gameRules, overworld ? levelData.weather : new WeatherState(), configuration, paths.forDimension(dim));
+        final ServerWorld world = new ServerWorld(dim, seed, storage, entityStorage, entitySerializer, effective, blockStates,
+                scheduler, levelData.gameRules, overworld ? levelData.weather : new WeatherState(), configuration,
+                paths.forDimension(dim));
         if (chunkLoader != null) {
             world.setChunkLoader(chunkLoader);
         }
@@ -162,8 +167,14 @@ public final class ServerWorldManager implements AutoCloseable {
         if (lightDispatcher != null) {
             world.setLightDispatcher(lightDispatcher);
         }
-        if (chunkReadListener != null) {
-            world.setChunkReadListener(chunkReadListener);
+        if (chunkLoadListener != null) {
+            world.setChunkLoadListener(chunkLoadListener);
+        }
+        if (blockEntityListener != null) {
+            world.setBlockEntityListener(blockEntityListener);
+        }
+        if (ticks != null) {
+            world.setTicks(ticks);
         }
         restoreTime(world);
         restoreWeather(world);
@@ -315,10 +326,29 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
-    public void setChunkReadListener(final ServerWorld.ChunkReadListener listener) {
-        this.chunkReadListener = listener;
+    public void setChunkLoadListener(final ServerWorld.ChunkLoadListener listener) {
+        this.chunkLoadListener = listener;
         for (final ServerWorld world : worlds.values()) {
-            world.setChunkReadListener(listener);
+            world.setChunkLoadListener(listener);
+        }
+    }
+
+    public void setBlockEntityListener(final ServerWorld.BlockEntityListener listener) {
+        this.blockEntityListener = listener;
+        for (final ServerWorld world : worlds.values()) {
+            world.setBlockEntityListener(listener);
+        }
+    }
+
+    /**
+     * Sets the scheduled ticks of every world.
+     *
+     * @param worldTicks the scheduled ticks
+     */
+    public void setTicks(final ScheduledTickEngine worldTicks) {
+        this.ticks = worldTicks;
+        for (final ServerWorld world : worlds.values()) {
+            world.setTicks(worldTicks);
         }
     }
 
@@ -339,6 +369,24 @@ public final class ServerWorldManager implements AutoCloseable {
             generator = chunkGenerator != null ? chunkGenerator : FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);
         }
         return registerDimension(Dimension.OVERWORLD, generator);
+    }
+
+    /**
+     * Registers the nether of this save, generated from the same seed as the overworld.
+     *
+     * @param generator what generates its chunks
+     */
+    public ServerWorld theNether(final ChunkGenerator generator) {
+        return registerDimension(Dimension.THE_NETHER, generator);
+    }
+
+    /**
+     * Registers the End of this save, generated from the same seed as the overworld.
+     *
+     * @param generator what generates its chunks
+     */
+    public ServerWorld theEnd(final ChunkGenerator generator) {
+        return registerDimension(Dimension.THE_END, generator);
     }
 
     private @Nullable ServerWorld mostPopulatedWorld() {
@@ -368,10 +416,14 @@ public final class ServerWorldManager implements AutoCloseable {
     }
 
     public ServerWorld createWorld(final Key key, final long seed, final @Nullable WorldGenerator generator, final boolean silent) {
-        final ChunkGenerator chunkGenerator = generator != null
-                ? new PluginBackedChunkGenerator(
-                generator, FlatChunkGenerator.cobblestone(generator.dimensionType()))
-                : FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);
+        final ChunkGenerator chunkGenerator;
+        if (generator instanceof final NoiseWorldGenerator noise) {
+            chunkGenerator = noise.forSeed(seed);
+        } else if (generator != null) {
+            chunkGenerator = new PluginBackedChunkGenerator(generator, FlatChunkGenerator.cobblestone(generator.dimensionType()));
+        } else {
+            chunkGenerator = FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);
+        }
 
         final Dimension dim = Dimension.datapack(key, chunkGenerator.dimensionType().key());
 
@@ -382,7 +434,8 @@ public final class ServerWorldManager implements AutoCloseable {
                     "World '{}' created (seed={}, generator={})",
                     key,
                     seed,
-                    generator != null ? generator.getClass().getName() : "flat");
+                    generator == null ? "flat" : generator instanceof final NoiseWorldGenerator noise
+                            ? noise.describe() : generator.getClass().getName());
         }
         // resend worlds
         FidorialServer.getInstance().players().online().forEach(ServerPlayer::enterConfigurationPhase);
@@ -499,6 +552,17 @@ public final class ServerWorldManager implements AutoCloseable {
             saveWeather(w);
         }
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
+    }
+
+    /**
+     * Forgets, in every world, what generation keeps for chunks no player is near and none asked for since a time.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     */
+    public void expireGenerationCaches(final long unusedSince) {
+        for (final ServerWorld w : worlds.values()) {
+            w.expireGenerationCaches(unusedSince);
+        }
     }
 
     public CompletableFuture<Integer> unloadUnusedChunks() {

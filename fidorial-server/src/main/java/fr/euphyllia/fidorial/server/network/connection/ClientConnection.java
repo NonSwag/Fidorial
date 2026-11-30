@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.network.connection;
 import com.google.common.base.Preconditions;
 import com.google.common.net.InetAddresses;
 import fr.euphyllia.fidorial.auth.EncryptionUtils;
+import fr.euphyllia.fidorial.auth.SessionKeys;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.chat.FilterType;
 import fr.euphyllia.fidorial.server.chat.IdentifiedSignedMessage;
@@ -17,21 +18,29 @@ import fr.euphyllia.fidorial.server.network.connection.listener.PlayPacketHandle
 import fr.euphyllia.fidorial.server.network.connection.listener.StatusPacketHandler;
 import fr.euphyllia.fidorial.server.network.protocol.ProtocolMap;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.ConfigurationClientboundPackets;
+import fr.euphyllia.fidorial.server.network.protocol.catalog.LoginClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ServerboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundClearDialogPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundCookieRequestPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundCustomPayloadPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundPostEffectsPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundResourcePackPopPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundResourcePackPushPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundShowDialogPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundStoreCookiePacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundTransferPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.configuration.ClientboundResetChatPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.login.ClientboundLoginDisconnectPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundDeleteMessagePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundDisconnectPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundKeepAlivePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerChatPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCookieResponsePacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomPayloadPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
+import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.util.CipherDecoder;
 import fr.euphyllia.fidorial.server.network.serialization.util.CipherEncoder;
 import fr.euphyllia.fidorial.server.network.serialization.util.CompressionDecoder;
@@ -46,11 +55,13 @@ import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.math.Location;
+import fr.fidorial.messaging.PluginMessenger;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.storage.player.PlayerDataStorage;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
@@ -61,6 +72,7 @@ import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.chat.SignedMessage;
 import net.kyori.adventure.dialog.DialogLike;
 import net.kyori.adventure.identity.Identity;
+import net.kyori.adventure.key.InvalidKeyException;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.pointer.Pointers;
 import net.kyori.adventure.pointer.PointersSupplier;
@@ -73,16 +85,19 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SequencedCollection;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -101,6 +116,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     private static final int KEEP_ALIVE_INTERVAL_SECONDS = 10;
     private static final int LATENCY_SMOOTHING = 3;
+    private static final Key BRAND_CHANNEL = Key.key("brand");
+    private static final int MAX_BRAND_LENGTH = 256;
+    // Bounds what a client can make the server remember: as many channels as Velocity lets a client register.
+    private static final int MAX_PLUGIN_CHANNELS = 1024;
 
     private static final PointersSupplier<ClientConnection> pointers = PointersSupplier.<ClientConnection>builder()
             .resolving(Identity.NAME, connection -> {
@@ -124,6 +143,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private @Nullable List<Class<? extends ServerboundPacket>> exemptPackets;
 
     private int clientProtocol;
+    private boolean transferred;
     private @Nullable String username;
     private @Nullable PlayerProfile profile;
     private @Nullable ServerPlayer player;
@@ -137,6 +157,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private final LastSeenMessages lastSeenMessages = new LastSeenMessages();
     private final AtomicInteger nextGlobalChatIndex = new AtomicInteger();
     private volatile List<Key> postEffects = List.of();
+    private final Map<Key, CompletableFuture<Optional<byte[]>>> pendingCookies = new ConcurrentHashMap<>();
+    // The plugin message channels the client, and the proxy in front of the server, announced.
+    private final Set<Key> pluginChannels = ConcurrentHashMap.newKeySet();
+    private volatile @Nullable String clientBrand;
 
     private volatile long pendingKeepAliveId;
     private volatile int latencyMillis;
@@ -294,17 +318,20 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         context().channel().eventLoop().execute(task);
     }
 
-    public void installEncryption(final SecretKey key) throws GeneralSecurityException {
-        context().pipeline()
-                .addBefore(
-                        "frame-decoder",
-                        "cipher-decoder",
-                        new CipherDecoder(EncryptionUtils.createStreamCipher(Cipher.DECRYPT_MODE, key)));
-        context().pipeline()
-                .addBefore(
-                        "frame-decoder",
-                        "cipher-encoder",
-                        new CipherEncoder(EncryptionUtils.createStreamCipher(Cipher.ENCRYPT_MODE, key)));
+    /**
+     * Switches encryption on, with the keys agreed on during the login.
+     *
+     * @param keys the keys of the session
+     * @param ivs  the initialization vectors drawn from the session's integrity digest
+     * @throws GeneralSecurityException if a cipher cannot be created
+     */
+    public void installEncryption(final SessionKeys keys, final SessionKeys.InitializationVectors ivs)
+            throws GeneralSecurityException {
+        // The server is side A of the exchange: it reads what B (the client) sends and writes towards B.
+        final Cipher decrypt = EncryptionUtils.createStreamCipher(Cipher.DECRYPT_MODE, keys.streamBToA(), ivs.clientToServer());
+        final Cipher encrypt = EncryptionUtils.createStreamCipher(Cipher.ENCRYPT_MODE, keys.streamAToB(), ivs.serverToClient());
+        context().pipeline().addBefore("frame-decoder", "cipher-decoder", new CipherDecoder(decrypt));
+        context().pipeline().addBefore("frame-decoder", "cipher-encoder", new CipherEncoder(encrypt));
     }
 
     public void installCompression(final int threshold) {
@@ -433,6 +460,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         if (keepAliveTask != null) {
             keepAliveTask.cancel(false);
         }
+        cancelCookieRequests();
         try {
             listener.onDisconnect();
         } catch (final Throwable t) {
@@ -511,6 +539,20 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     public void setClientProtocol(final int clientProtocol) {
         this.clientProtocol = clientProtocol;
+    }
+
+    /**
+     * Checks whether the client arrived through a transfer from another server, that is with the
+     * transfer intention ({@code 3}) in its handshake.
+     *
+     * @return {@code true} if this connection is a transfer
+     */
+    public boolean transferred() {
+        return transferred;
+    }
+
+    public void setTransferred(final boolean transferred) {
+        this.transferred = transferred;
     }
 
     public @Nullable String username() {
@@ -613,6 +655,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Creates a mock connection; used by scenario tests
+     *
      * @param server the server
      * @return the mock connection
      */
@@ -627,6 +670,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Attaches a built player to the mock connection; used by scenario tests
+     *
      * @param player the player to attach
      */
     public void bindMockPlayer(final ServerPlayer player) {
@@ -640,6 +684,15 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     public void mockDisconnect() {
         listener.onDisconnect();
+    }
+
+    /**
+     * Hands a packet to the listener as if the client had sent it; used by scenario tests
+     * @param packet the packet the client would send
+     */
+    public void mockReceive(final ServerboundPacket packet) {
+        Preconditions.checkState(state == ConnectionState.MOCK_PLAY, "Only a mock connection receives packets this way");
+        packet.handle(listener);
     }
 
     public CompletableFuture<Boolean> teleport(final Location location) {
@@ -736,6 +789,238 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
+    /**
+     * Tells the client to leave this server and connect to another one, as {@code /transfer} does.
+     *
+     * <p>The client disconnects on its own once it receives the packet, then logs in to the target with
+     * the transfer intention, which the target must accept.</p>
+     *
+     * @param host the hostname or IP address of the target server
+     * @param port the port of the target server
+     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
+     * configuration nor the play phase
+     */
+    public boolean transfer(final String host, final int port) {
+        if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
+            return false;
+        }
+        final Key packetKey = isInPlayState() ? PlayClientboundPackets.TRANSFER : ConfigurationClientboundPackets.TRANSFER;
+        LOGGER.debug("Transferring {} to {}:{}", username == null ? "<unknown>" : username, host, port);
+        send(new ClientboundTransferPacket(packetKey, host, port, Map.of()));
+        return true;
+    }
+
+    /**
+     * Stores a cookie on the client. The client keeps it for its current session only, through
+     * transfers to other servers, and forgets it when it disconnects.
+     *
+     * @param key     the identifier of the cookie
+     * @param payload the content of the cookie, at most {@link fr.fidorial.entity.player.Player#MAX_COOKIE_SIZE} bytes
+     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
+     * configuration nor the play phase
+     */
+    public boolean storeCookie(final Key key, final byte[] payload) {
+        if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
+            return false;
+        }
+        final Key packetKey = isInPlayState() ? PlayClientboundPackets.STORE_COOKIE : ConfigurationClientboundPackets.STORE_COOKIE;
+        send(new ClientboundStoreCookiePacket(packetKey, key, payload));
+        return true;
+    }
+
+    /**
+     * Asks the client for a cookie. Asking again for a cookie still awaited shares the answer of the
+     * first request, rather than asking the client twice.
+     *
+     * @param key the identifier of the cookie
+     * @return a future completed on the network thread with the content of the cookie, or with an empty
+     * optional if the client has none; it completes exceptionally if the client disconnects first, or if
+     * it cannot be asked (closed connection, or between two phases)
+     */
+    public CompletableFuture<Optional<byte[]>> requestCookie(final Key key) {
+        if (state == ConnectionState.MOCK_PLAY) {
+            return CompletableFuture.completedFuture(Optional.empty());
+        }
+        final CompletableFuture<Optional<byte[]>> request = new CompletableFuture<>();
+        final CompletableFuture<Optional<byte[]>> pending = pendingCookies.putIfAbsent(key, request);
+        if (pending != null) {
+            return pending.thenApply(ClientConnection::copyCookie);
+        }
+        if (isActive()) {
+            execute(() -> sendCookieRequest(key, request));
+        } else {
+            abandonCookieRequest(key, request);
+        }
+        return request.thenApply(ClientConnection::copyCookie);
+    }
+
+    private void sendCookieRequest(final Key key, final CompletableFuture<Optional<byte[]>> request) {
+        final @Nullable Key packetKey = switch (state) {
+            case LOGIN -> LoginClientboundPackets.COOKIE_REQUEST;
+            case CONFIGURATION -> ConfigurationClientboundPackets.COOKIE_REQUEST;
+            case PLAY -> PlayClientboundPackets.COOKIE_REQUEST;
+            case HANDSHAKE, STATUS, MOCK_PLAY -> null;
+        };
+        final @Nullable ChannelFuture written = packetKey == null ? null : write(new ClientboundCookieRequestPacket(packetKey, key), false);
+        if (written == null) {
+            // Closed, or between two phases: the client would never answer.
+            abandonCookieRequest(key, request);
+            return;
+        }
+        written.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+    }
+
+    private void abandonCookieRequest(final Key key, final CompletableFuture<Optional<byte[]>> request) {
+        if (pendingCookies.remove(key, request)) {
+            request.cancel(false);
+        }
+    }
+
+    private void cancelCookieRequests() {
+        for (final Key key : pendingCookies.keySet()) {
+            final CompletableFuture<Optional<byte[]>> request = pendingCookies.remove(key);
+            if (request != null) {
+                request.cancel(false);
+            }
+        }
+    }
+
+    private static Optional<byte[]> copyCookie(final Optional<byte[]> cookie) {
+        return cookie.map(byte[]::clone);
+    }
+
+    /**
+     * Hands the answer of the client to whoever asked for the cookie. A cookie the server did not ask for
+     * ends the connection.
+     *
+     * @param packet the answer of the client
+     */
+    public void handleCookieResponse(final ServerboundCookieResponsePacket packet) {
+        final CompletableFuture<Optional<byte[]>> request = pendingCookies.remove(packet.key());
+        if (request == null) {
+            LOGGER.warn("{} sent the cookie {} without being asked for it",
+                    username == null ? "<unknown>" : username, packet.key().asString());
+            disconnect(Component.translatable("multiplayer.disconnect.unexpected_query"));
+            return;
+        }
+        request.complete(Optional.ofNullable(packet.payload()));
+    }
+
+    /**
+     * Handles a plugin message: the channels the other side announces or withdraws and the brand of the
+     * client are kept here, every other message goes to the listeners of its channel once the player is in
+     * the game.
+     *
+     * @param packet the message
+     */
+    public void handlePluginMessage(final ServerboundCustomPayloadPacket packet) {
+        final Key channel = packet.channel();
+        if (channel.equals(PluginMessenger.REGISTER)) {
+            int ignored = 0;
+            for (final Key announced : readChannelList(packet.data())) {
+                if (pluginChannels.size() >= MAX_PLUGIN_CHANNELS && !pluginChannels.contains(announced)) {
+                    ignored++;
+                } else {
+                    pluginChannels.add(announced);
+                }
+            }
+            if (ignored > 0) {
+                LOGGER.warn("{} announced more than {} plugin message channels: {} ignored",
+                        username == null ? "<unknown>" : username, MAX_PLUGIN_CHANNELS, ignored);
+            }
+        } else if (channel.equals(PluginMessenger.UNREGISTER)) {
+            pluginChannels.removeAll(readChannelList(packet.data()));
+        } else if (channel.equals(BRAND_CHANNEL)) {
+            clientBrand = readBrand(packet.data());
+        } else {
+            final ServerPlayer receiver = player;
+            if (receiver == null) {
+                LOGGER.debug("{} sent a plugin message on {} before joining the game",
+                        username == null ? "<unknown>" : username, channel.asString());
+                return;
+            }
+            server.network().messaging().dispatch(receiver, channel, packet.data());
+        }
+    }
+
+    /**
+     * Sends a plugin message, to the client or to the proxy reading the connection.
+     *
+     * @param channel the channel of the message
+     * @param data    the content of the message, which must not change afterwards
+     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
+     * configuration nor the play phase
+     */
+    public boolean sendPluginMessage(final Key channel, final byte[] data) {
+        if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
+            return false;
+        }
+        final Key packetKey = isInPlayState() ? PlayClientboundPackets.CUSTOM_PAYLOAD : ConfigurationClientboundPackets.CUSTOM_PAYLOAD;
+        send(new ClientboundCustomPayloadPacket(packetKey, channel, data));
+        return true;
+    }
+
+    /**
+     * Announces channels the server listens to, or withdraws them.
+     *
+     * @param type     {@link PluginMessenger#REGISTER} or {@link PluginMessenger#UNREGISTER}
+     * @param channels the channels; nothing is sent when there are none
+     */
+    public void sendChannelList(final Key type, final Collection<Key> channels) {
+        if (channels.isEmpty()) {
+            return;
+        }
+        final String list = String.join("\0", channels.stream().map(Key::asString).toList());
+        sendPluginMessage(type, list.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Gets the plugin message channels the client, and the proxy in front of the server, announced.
+     *
+     * @return the channels, as they are now
+     */
+    public Set<Key> pluginChannels() {
+        return Set.copyOf(pluginChannels);
+    }
+
+    /**
+     * Gets the brand the client announced.
+     *
+     * @return the brand, or empty if the client did not announce one
+     */
+    public Optional<String> clientBrand() {
+        return Optional.ofNullable(clientBrand);
+    }
+
+    /**
+     * Reads the channels of an announcement: their names, separated by a null character. Names that are
+     * not valid channels are skipped.
+     */
+    private List<Key> readChannelList(final byte[] data) {
+        final List<Key> channels = new ArrayList<>();
+        for (final String name : new String(data, StandardCharsets.UTF_8).split("\0")) {
+            if (name.isEmpty()) {
+                continue;
+            }
+            try {
+                channels.add(Key.key(name));
+            } catch (final InvalidKeyException invalid) {
+                LOGGER.debug("{} announced an invalid plugin message channel: {}",
+                        username == null ? "<unknown>" : username, name);
+            }
+        }
+        return channels;
+    }
+
+    private @Nullable String readBrand(final byte[] data) {
+        try {
+            return new PacketBuffer(Unpooled.wrappedBuffer(data)).readString(MAX_BRAND_LENGTH);
+        } catch (final RuntimeException malformed) {
+            LOGGER.debug("{} announced a malformed brand", username == null ? "<unknown>" : username, malformed);
+            return null;
+        }
+    }
+
     @Override
     public void closeDialog() {
         if (!isInPlayState() && !(this.state == ConnectionState.CONFIGURATION)) return;
@@ -782,6 +1067,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     /**
      * Adds a packet to the list of packets that should be exempt from rejection.
+     *
      * @param packet the packet to add
      */
     public void addExemptPacket(final Class<? extends ServerboundPacket> packet) {

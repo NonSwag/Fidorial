@@ -21,12 +21,12 @@ final class ScenarioTestScanner {
     static List<ScenarioTestInstance> scanPackages(final Collection<ClassLoader> loaders, final String... packages) {
         final List<ScenarioTestInstance> result = new ArrayList<>();
         try (final ScanResult scan = new ClassGraph()
-                .enableClassInfo()
-                .enableMethodInfo()
-                .enableAnnotationInfo()
-                .enableClassLoaders(loaders.toArray(ClassLoader[]::new))
-                .acceptPackages(packages) // recursive
-                .scan()) {
+                     .enableClassInfo()
+                     .enableMethodInfo()
+                     .enableAnnotationInfo()
+                     .enableClassLoaders(loaders.toArray(ClassLoader[]::new))
+                     .acceptPackages(packages) // recursive
+                     .scan()) {
 
             for (final ClassInfo classInfo : scan.getClassesWithMethodAnnotation(ScenarioTest.class)) {
                 final Class<?> clazz = loadClass(classInfo.getName(), loaders);

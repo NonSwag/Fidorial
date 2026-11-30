@@ -1,10 +1,12 @@
 package fr.euphyllia.fidorial.server.bootstrap;
 
+import fr.euphyllia.fidorial.server.combat.ItemCombatData;
 import fr.euphyllia.fidorial.server.debug.DebugChannels;
 import fr.euphyllia.fidorial.server.registry.data.BlockEntityTypeBlocks;
 import fr.euphyllia.fidorial.server.registry.data.BlockStateIds;
 import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.registry.data.ItemProperties;
+import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.BlockCollision;
 import fr.euphyllia.fidorial.server.world.block.BlockItems;
 import fr.euphyllia.fidorial.server.world.block.BlockMining;
@@ -16,7 +18,9 @@ import fr.euphyllia.fidorial.server.world.block.EnderChestBlock;
 import fr.euphyllia.fidorial.server.world.block.FidorialBlockRegistry;
 import fr.euphyllia.fidorial.server.world.block.IcicleBlock;
 import fr.euphyllia.fidorial.server.world.block.SpeleothemBlock;
+import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
+import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.block.redstone.VanillaRedstone;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
@@ -123,6 +127,7 @@ public final class GameBootstrap {
         BlockCollision.bootstrap(registry);
         BlockItems.bootstrap();
         BlockMining.bootstrap();
+        ItemCombatData.bootstrap();
         registerBlockBehaviours(registry);
         LOGGER.debug("{} blocks defined in code", registry.definedCount());
         return registry;
@@ -132,6 +137,9 @@ public final class GameBootstrap {
         registry.register(CraftingTableBlock.INSTANCE);
         registry.register(CrafterBlock.INSTANCE);
         registry.register(EnderChestBlock.INSTANCE);
+        ChestBlocks.ALL.forEach(registry::register);
+        registry.register(BarrelBlock.INSTANCE);
+        registry.register(HopperBlock.INSTANCE);
         registry.register(ClusterBlock.AMETHYST_CLUSTER);
         registry.register(ClusterBlock.LARGE_AMETHYST_BUD);
         registry.register(ClusterBlock.MEDIUM_AMETHYST_BUD);

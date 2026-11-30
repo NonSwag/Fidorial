@@ -11,7 +11,9 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 public final class CompanionMobs {
 
-    /** {@code /summon fidorialtest:companion}. */
+    /**
+     * {@code /summon fidorialtest:companion}.
+     */
     public static final TypedKey<EntityType> COMPANION = TypedKey.withRegistry(RegistryKey.ENTITY_TYPE, "fidorialtest:companion");
 
     public static final TypedKey<EntityType> AXOLOTL = EntityTypeKeys.AXOLOTL;

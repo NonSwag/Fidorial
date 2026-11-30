@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Instrument;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:instrument} registry.
  */
+@MinecraftData
 public final class InstrumentKeys {
     /**
      * Key for {@code minecraft:admire_goat_horn}.
@@ -52,14 +55,14 @@ public final class InstrumentKeys {
     public static final TypedKey<Instrument> YEARN_GOAT_HORN = create("yearn_goat_horn");
 
     private static final List<TypedKey<Instrument>> VALUES = List.of(
-        ADMIRE_GOAT_HORN,
-        CALL_GOAT_HORN,
-        DREAM_GOAT_HORN,
-        FEEL_GOAT_HORN,
-        PONDER_GOAT_HORN,
-        SEEK_GOAT_HORN,
-        SING_GOAT_HORN,
-        YEARN_GOAT_HORN
+            ADMIRE_GOAT_HORN,
+            CALL_GOAT_HORN,
+            DREAM_GOAT_HORN,
+            FEEL_GOAT_HORN,
+            PONDER_GOAT_HORN,
+            SEEK_GOAT_HORN,
+            SING_GOAT_HORN,
+            YEARN_GOAT_HORN
     );
 
     private InstrumentKeys() {

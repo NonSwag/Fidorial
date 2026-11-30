@@ -18,7 +18,9 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.configur
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.configuration.ClientboundUpdateTagsPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.listener.ConfigurationPacketListener;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundClientInformationPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCookieResponsePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomClickActionPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomPayloadPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundResourcePackPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundAcceptCodeOfConductPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundFinishConfigurationPacket;
@@ -132,6 +134,16 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
         awaitingCodeOfConduct = false;
         LOGGER.info("{} acknowledged the Code of Conduct", connection.username());
         proceedToKnownPacks();
+    }
+
+    @Override
+    public void handleCookieResponse(final ServerboundCookieResponsePacket packet) {
+        connection.handleCookieResponse(packet);
+    }
+
+    @Override
+    public void handleCustomPayload(final ServerboundCustomPayloadPacket packet) {
+        connection.handlePluginMessage(packet);
     }
 
     @Override

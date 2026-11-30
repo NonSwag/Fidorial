@@ -33,10 +33,10 @@ public final class BlockMiningDatasetGenerator {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
     /**
-     * @param prismarineBlocks      Prismarine's {@code blocks.json}
-     * @param itemComponentsReport  Mojang's item components report: the per-item directory
-     *                              ({@code reports/minecraft/components/item}) or a single file
-     * @param outputFile            the dataset to write, replaced when it exists
+     * @param prismarineBlocks     Prismarine's {@code blocks.json}
+     * @param itemComponentsReport Mojang's item components report: the per-item directory
+     *                             ({@code reports/minecraft/components/item}) or a single file
+     * @param outputFile           the dataset to write, replaced when it exists
      * @return how many blocks were written
      * @throws IOException if a report cannot be read or the dataset cannot be written
      */

@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.SlotDisplay;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:slot_display} registry.
  */
+@MinecraftData
 public final class SlotDisplayKeys {
     /**
      * Key for {@code minecraft:any_fuel}.
@@ -67,17 +70,17 @@ public final class SlotDisplayKeys {
     public static final TypedKey<SlotDisplay> WITH_REMAINDER = create("with_remainder");
 
     private static final List<TypedKey<SlotDisplay>> VALUES = List.of(
-        ANY_FUEL,
-        COMPOSITE,
-        DYED,
-        EMPTY,
-        ITEM,
-        ITEM_STACK,
-        ONLY_WITH_COMPONENT,
-        SMITHING_TRIM,
-        TAG,
-        WITH_ANY_POTION,
-        WITH_REMAINDER
+            ANY_FUEL,
+            COMPOSITE,
+            DYED,
+            EMPTY,
+            ITEM,
+            ITEM_STACK,
+            ONLY_WITH_COMPONENT,
+            SMITHING_TRIM,
+            TAG,
+            WITH_ANY_POTION,
+            WITH_REMAINDER
     );
 
     private SlotDisplayKeys() {

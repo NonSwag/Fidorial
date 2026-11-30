@@ -1,12 +1,16 @@
 package fr.euphyllia.fidorial.server.world.structure.place;
 
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
+import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
+import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
 import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StateTransforms;
 import fr.euphyllia.fidorial.server.world.structure.StructureRegistry;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.PlacedPiece;
+import fr.euphyllia.fidorial.server.world.structure.layout.DecorationPiece;
+import fr.euphyllia.fidorial.server.world.structure.layout.TemplatePiece;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
-import fr.euphyllia.fidorial.server.world.structure.math.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
 import fr.euphyllia.fidorial.server.world.structure.pool.PoolElement;
 import fr.euphyllia.fidorial.server.world.structure.pool.Projection;
@@ -15,13 +19,14 @@ import fr.euphyllia.fidorial.server.world.structure.processor.ProcessContext;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.processor.Processors;
 import fr.euphyllia.fidorial.server.world.structure.processor.StructureProcessor;
+import fr.euphyllia.fidorial.server.world.structure.template.DataMarker;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.Heightmap;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
+import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainAdaptation;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
+import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.structure.StructureRotation;
 import org.jspecify.annotations.Nullable;
 
@@ -44,17 +49,26 @@ public final class PiecePlacer {
         this.registry = registry;
         this.terrain = terrain;
         final BlockState resolvedAir = registry.validator().resolve(Keys.AIR, Map.of());
-        this.air = resolvedAir == null ? BlockState.withoutProperties(Keys.AIR) : resolvedAir;
+        this.air = resolvedAir == null ? BlockState.defaultOf(Keys.AIR) : resolvedAir;
         this.dirt = registry.validator().resolve(BlockTypeKeys.DIRT, Map.of());
         this.netherrack = registry.validator().resolve(BlockTypeKeys.NETHERRACK, Map.of());
         this.jigsawReplacement = Processors.jigsawReplacement(registry.validator());
     }
 
-    public void place(final PlacedPiece piece, final @Nullable JigsawStructure structure, final BlockTarget target) {
-        final Box box = piece.box();
-        if (!box.intersectsXZ(target.minX(), target.minZ(), target.maxX(), target.maxZ())) {
+    public void place(final StructurePiece piece, final @Nullable StructureDefinition structure, final BlockTarget target) {
+        if (!piece.box().intersectsXZ(target.minX(), target.minZ(), target.maxX(), target.maxZ())) {
             return;
         }
+        switch (piece) {
+            case final PlacedPiece placed -> placeJigsawPiece(placed, structure, target);
+            case final TemplatePiece template -> placeTemplatePiece(template, structure, target);
+            case final DecorationPiece decoration -> decoration.decorator().decorate(target, terrain);
+            default -> throw new IllegalArgumentException("Unknown structure piece " + piece);
+        }
+    }
+
+    private void placeJigsawPiece(final PlacedPiece piece, final @Nullable StructureDefinition structure, final BlockTarget target) {
+        final Box box = piece.box();
         final TerrainAdaptation adaptation = structure == null ? TerrainAdaptation.NONE : structure.adaptation();
         final boolean waterlog = structure == null || structure.applyWaterlogging();
         final boolean beard = adaptation.beard() && piece.projection() == Projection.RIGID;
@@ -64,6 +78,50 @@ public final class PiecePlacer {
         placeElement(piece.element(), piece.x(), piece.y(), piece.z(), piece.rotation(), target, waterlog);
         if (beard) {
             buildFoundation(box, target);
+        }
+    }
+
+    private void placeTemplatePiece(final TemplatePiece piece, final @Nullable StructureDefinition structure,
+                                    final BlockTarget target) {
+        final Box box = piece.templateBox();
+        final TerrainAdaptation adaptation = structure == null ? TerrainAdaptation.NONE : structure.adaptation();
+        final boolean waterlog = structure == null || structure.applyWaterlogging();
+        final boolean beard = adaptation.beard();
+        if (beard) {
+            clearInside(box, target);
+        }
+        final List<StructureProcessor> processors = new ArrayList<>();
+        processors.add(piece.placeAir() ? Processors.IGNORE_STRUCTURE_BLOCK : Processors.IGNORE_STRUCTURE_AND_AIR);
+        processors.add(jigsawReplacement);
+        processors.addAll(piece.processors().processors());
+        placeTemplate(piece.template(), piece.x(), piece.y(), piece.z(), piece.rotation(), new ProcessorList(processors),
+                target, waterlog);
+        final TemplatePiece.MarkerHandler markers = piece.markers();
+        if (markers != null || piece.placeAir()) {
+            for (final DataMarker marker : piece.template().markers()) {
+                final int x = piece.x() + Rotations.x(piece.rotation(), marker.x(), marker.z());
+                final int y = piece.y() + marker.y();
+                final int z = piece.z() + Rotations.z(piece.rotation(), marker.x(), marker.z());
+                if (x < target.minX() || x > target.maxX() || z < target.minZ() || z > target.maxZ()) {
+                    continue;
+                }
+                if (piece.placeAir() && target.contains(x, y, z)) {
+                    // the structure block is left out of the template: where the piece clears the ground, so
+                    // does its marker, rather than leaving a block of terrain floating in the room
+                    target.set(x, y, z, air, null);
+                }
+                if (markers != null) {
+                    final LegacyRandom random = new LegacyRandom(terrain.seed() ^ Seeds.ofPosition(x, y, z));
+                    markers.handle(marker, x, y, z, target, random);
+                }
+            }
+        }
+        if (beard) {
+            buildFoundation(box, target);
+        }
+        final TemplatePiece.Decorator decorator = piece.decorator();
+        if (decorator != null) {
+            decorator.decorate(target, terrain);
         }
     }
 
@@ -146,10 +204,10 @@ public final class PiecePlacer {
                 continue;
             }
             BlockState state = StateTransforms.rotate(block.state(), rotation);
-            if (waterlog && state.properties().containsKey("waterlogged") && !"true".equals(state.properties().get("waterlogged"))) {
+            if (waterlog && state.has(BlockProperties.WATERLOGGED) && !state.isWaterlogged()) {
                 final BlockState existing = target.get(block.x(), block.y(), block.z());
-                if (existing.name().equals(Keys.WATER) || "true".equals(existing.properties().get("waterlogged"))) {
-                    state = StateTransforms.with(state, "waterlogged", "true");
+                if (existing.name().equals(Keys.WATER) || existing.isWaterlogged()) {
+                    state = state.with(BlockProperties.WATERLOGGED, true);
                 }
             }
             target.set(block.x(), block.y(), block.z(), state, block.nbt());

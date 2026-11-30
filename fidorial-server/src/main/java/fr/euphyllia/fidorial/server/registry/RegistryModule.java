@@ -18,6 +18,8 @@ import fr.euphyllia.fidorial.server.world.block.FidorialBlockRegistry;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
 import fr.euphyllia.fidorial.server.world.block.redstone.VanillaRedstone;
 import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingRegistry;
+import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
+import fr.euphyllia.fidorial.server.world.fluid.FluidBlock;
 import fr.euphyllia.fidorial.server.world.loot.BlockLootTables;
 import fr.euphyllia.fidorial.server.world.redstone.FidorialRedstoneRegistry;
 import fr.fidorial.entity.mob.MobRegistry;
@@ -48,6 +50,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
     private static final ComponentLogger LOGGER = ComponentLogger.logger(RegistryModule.class);
 
     private final Path datapacksFolder;
+    private final DatapackLoader datapackLoader = new DatapackLoader();
     private final ServerRegistries registries = ServerRegistries.load();
     private final FidorialEnchantments enchantments = new FidorialEnchantments(registries);
     private final FidorialBlockRegistry blocks = GameBootstrap.blockRegistry();
@@ -69,6 +72,9 @@ public final class RegistryModule implements ServerModule, GameRegistries {
     public RegistryModule(final Path datapacksFolder) {
         this.datapacksFolder = datapacksFolder;
         VanillaRedstone.attach(redstone, registries.registry(RegistryKey.BLOCK));
+        redstone.attachVanilla(FluidBlock.WATER.key(), FluidBlock.WATER);
+        redstone.attachVanilla(FluidBlock.LAVA.key(), FluidBlock.LAVA);
+        redstone.attachVanilla(BubbleColumnBlock.KEY, BubbleColumnBlock.INSTANCE);
     }
 
     @Override
@@ -85,7 +91,9 @@ public final class RegistryModule implements ServerModule, GameRegistries {
         try {
             reloadDatapacks();
         } catch (final IOException failure) {
-            LOGGER.error("[datapacks] Unable to read {}", datapacksFolder, failure);
+            LOGGER.error("[datapacks] Unable to read {}, only the bundled datapacks are loaded", datapacksFolder, failure);
+            datapacks = datapackLoader.bundled();
+            registries.applyDatapackTags(datapacks);
         }
 
         final VanillaRecipeLoader loader = new VanillaRecipeLoader(registries.registry(RegistryKey.ITEM)::contains);
@@ -106,7 +114,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
         farming.hoeTag(itemRegistry::isTagged, ItemTagKeys.HOES);
         BuiltinFarming.attach(farming);
         final int tillages = BuiltinFarming.declareTillage(
-                farming, registries.registry(RegistryKey.BLOCK_TRANSFORMER).data(BlockTransformerKeys.HOE), blocks);
+                farming, registries.registry(RegistryKey.BLOCK_TRANSFORMER).data(BlockTransformerKeys.HOE));
         LOGGER.debug("{} blocks take part in farming, hoes follow {} rules", farming.blocks().size(), tillages);
     }
 
@@ -117,7 +125,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
      * @throws IOException if the data packs cannot be read
      */
     public void reloadDatapacks() throws IOException {
-        datapacks = DatapackLoader.load(datapacksFolder);
+        datapacks = datapackLoader.load(datapacksFolder);
         registries.applyDatapackTags(datapacks);
     }
 

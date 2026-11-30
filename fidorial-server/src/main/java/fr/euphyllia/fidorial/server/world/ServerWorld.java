@@ -4,6 +4,7 @@ import ca.spottedleaf.concurrentutil.collection.iterator.BaseLongIterator;
 import ca.spottedleaf.concurrentutil.collection.iterator.BaseObjectIterator;
 import ca.spottedleaf.concurrentutil.list.COWArrayList;
 import ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable;
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.configuration.WorldConfiguration;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
@@ -15,13 +16,18 @@ import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.util.ConcurrentLongSet;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
+import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
+import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleOverrides;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleValues;
+import fr.euphyllia.fidorial.server.world.generation.NoiseChunkGenerator;
+import fr.euphyllia.fidorial.server.world.generation.SpawnSearch;
 import fr.euphyllia.fidorial.server.world.light.ChunkLightData;
 import fr.euphyllia.fidorial.server.world.light.FloodFillLightEngine;
 import fr.euphyllia.fidorial.server.world.light.LightAccess;
@@ -30,6 +36,9 @@ import fr.euphyllia.fidorial.server.world.light.WorldLightManager;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.EntityRegionStorage;
+import fr.euphyllia.fidorial.server.world.tick.ChunkTicks;
+import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
+import fr.euphyllia.fidorial.server.world.tick.WorldScheduledTicks;
 import fr.euphyllia.fidorial.server.world.time.WorldClocks;
 import fr.euphyllia.fidorial.server.world.time.WorldTimeEngine;
 import fr.euphyllia.fidorial.server.world.weather.WeatherState;
@@ -37,11 +46,15 @@ import fr.euphyllia.fidorial.server.world.weather.WorldWeather;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.gamerule.WorldGameRules;
+import fr.fidorial.inventory.BarrelInventory;
+import fr.fidorial.inventory.ChestInventory;
+import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.world.Chunk;
@@ -54,6 +67,7 @@ import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import fr.fidorial.world.entity.EntitySpawnBridge;
+import fr.fidorial.world.tick.ScheduledTicks;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterable;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -83,10 +97,12 @@ public final class ServerWorld implements World {
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServerWorld.class);
 
     private final Dimension dimension;
+    private final long seed;
     private final ChunkStorage storage;
     private final EntityRegionStorage entityStorage;
     private final AnvilEntitySerializer entitySerializer;
     public final ChunkGenerator generator;
+    private volatile @Nullable Location naturalSpawn;
     private final BlockStateRegistry blockStates;
     private final EntityManager entities = new EntityManager();
     private final WorldTimeEngine dayNightCycle;
@@ -95,14 +111,19 @@ public final class ServerWorld implements World {
     private final int height;
     private final WorldLightManager lightManager;
     private volatile @Nullable LightUpdateDispatcher lightDispatcher;
-    private volatile @Nullable ChunkReadListener chunkReadListener;
+    private volatile @Nullable ChunkLoadListener chunkLoadListener;
+    private volatile @Nullable BlockEntityListener blockEntityListener;
+    private volatile @Nullable WorldScheduledTicks ticks;
     private final FloodFillLightEngine fallbackEngine;
     private final ThreadedRegionRegionizer scheduler;
     private final ForcedChunks forcedChunks;
     private final GameRuleOverrides gameRuleValues;
     private final WorldWeather weather;
-    private final WorldConfiguration configuration;
+    private volatile WorldConfiguration configuration;
     private final WorldPaths paths;
+    // how far past the chunks a player sees the generator keeps what it prepared: two chunks of decorations, and
+    // two more for the player to walk on
+    private static final int GENERATION_MARGIN = 4;
 
     private final ConcurrentChainedLong2ReferenceHashTable<@Nullable ChunkColumn> loaded =
             ConcurrentChainedLong2ReferenceHashTable.createWithExpected(1024);
@@ -123,6 +144,7 @@ public final class ServerWorld implements World {
 
     public ServerWorld(
             final Dimension dimension,
+            final long seed,
             final ChunkStorage storage,
             final EntityRegionStorage entityStorage,
             final AnvilEntitySerializer entitySerializer,
@@ -135,6 +157,7 @@ public final class ServerWorld implements World {
             final WorldPaths paths
     ) {
         this.dimension = dimension;
+        this.seed = seed;
         this.storage = storage;
         this.entityStorage = entityStorage;
         this.entitySerializer = entitySerializer;
@@ -161,6 +184,14 @@ public final class ServerWorld implements World {
 
     public Dimension dimension() {
         return dimension;
+    }
+
+    /**
+     * {@return the seed this world was created with}; the one of the save for its vanilla dimensions,
+     * the one given at creation for the other worlds
+     */
+    public long seed() {
+        return seed;
     }
 
     public EntityManager entityManager() {
@@ -402,9 +433,9 @@ public final class ServerWorld implements World {
         loaded.put(key, column);
         ensureEntitiesLoaded(chunkX, chunkZ);
         ensureLight(column, chunkX, chunkZ);
-        final ChunkReadListener listener = chunkReadListener;
-        if (fromDisk != null && listener != null) {
-            listener.chunkRead(this, column);
+        final ChunkLoadListener listener = chunkLoadListener;
+        if (listener != null) {
+            listener.chunkLoaded(this, column);
         }
         return column;
     }
@@ -574,6 +605,15 @@ public final class ServerWorld implements World {
         }
     }
 
+    /**
+     * Writes a chunk with the ticks scheduled for its blocks and fluids.
+     */
+    private void save(final ChunkColumn chunk) throws IOException {
+        final WorldScheduledTicks scheduled = ticks;
+        storage.save(dimension, chunk,
+                scheduled == null ? ChunkTicks.NONE : scheduled.ticks().pendingIn(this, chunk.chunkX(), chunk.chunkZ()));
+    }
+
     public void markDirty(final int chunkX, final int chunkZ) {
         dirty.add(ChunkPos.chunkKey(chunkX, chunkZ));
     }
@@ -585,18 +625,59 @@ public final class ServerWorld implements World {
             return false;
         }
         final BlockState previous = column.getBlock(x & 15, y, z & 15);
-        if (!previous.isAir() && !previous.name().equals(state.name())) {
-            beforeRemoved(Position.block(x, y, z), previous);
+        final BlockPosition pos = Position.block(x, y, z);
+        final boolean replaced = !previous.name().equals(state.name());
+        final boolean removed = replaced && !previous.isAir();
+        final boolean keeps = removed && keepsBlockEntity(column, pos, previous, state);
+        if (removed && !keeps) {
+            beforeRemoved(pos, previous);
         }
-        column.setBlock(x & 15, y, z & 15, state);
+        if (replaced && column.blockEntity(x & 15, y, z & 15) != null) {
+            synchronized (BlockEntityLocks.of(this, pos)) {
+                final BlockEntity blockEntity = column.blockEntity(x & 15, y, z & 15);
+                column.setBlock(x & 15, y, z & 15, state, keeps && blockEntity != null ? blockEntity.dataOrEmpty() : null);
+            }
+        } else {
+            column.setBlock(x & 15, y, z & 15, state, null);
+        }
         markDirty(x >> 4, z >> 4);
+        final TypedKey<BlockEntityType> placed = state.blockEntityType();
+        final BlockEntityListener listener = blockEntityListener;
+        if (placed != null && listener != null && !previous.name().equals(state.name())) {
+            listener.blockEntityPlaced(this, Position.block(x, y, z), placed);
+        }
         return true;
     }
 
-    private void beforeRemoved(final BlockPosition pos, final BlockState previous) {
-        final BlockData data = blockStates.resolve(previous);
+    /**
+     * {@return {@code true} if the behaviour of the block being replaced hands its block entity over
+     * to its replacement, {@code false} when the block entity goes with it}
+     */
+    private boolean keepsBlockEntity(final ChunkColumn column, final BlockPosition pos,
+                                     final BlockState previous, final BlockState state) {
+        final TypedKey<BlockEntityType> type = state.blockEntityType();
+        final BlockEntity blockEntity = column.blockEntity(pos.blockX() & 15, pos.blockY(), pos.blockZ() & 15);
+        if (type == null || blockEntity == null || !blockEntity.type().equals(type)) {
+            return false;
+        }
+        final BlockData data = previous.data();
+        final BlockData replacement = state.data();
         final BlockBehaviour behaviour = blockStates.registry().behaviour(previous.name()).orElse(null);
-        if (data == null || behaviour == null) {
+        if (behaviour == null) {
+            return false;
+        }
+        try {
+            return behaviour.keepsBlockEntity(data, replacement);
+        } catch (final RuntimeException exception) {
+            LOGGER.error("The behaviour of {} failed while it was replaced at {}", previous.name(), pos, exception);
+            return false;
+        }
+    }
+
+    private void beforeRemoved(final BlockPosition pos, final BlockState previous) {
+        final BlockData data = previous.data();
+        final BlockBehaviour behaviour = blockStates.registry().behaviour(previous.name()).orElse(null);
+        if (behaviour == null) {
             return;
         }
         try {
@@ -604,6 +685,21 @@ public final class ServerWorld implements World {
         } catch (final RuntimeException exception) {
             LOGGER.error("The behaviour of {} failed while it was removed at {}", previous.name(), pos, exception);
         }
+    }
+
+    @Override
+    public Optional<ChestInventory> chestAt(final BlockPosition position) {
+        return ChestBlocks.inventoryAt(this, position);
+    }
+
+    @Override
+    public Optional<BarrelInventory> barrelAt(final BlockPosition position) {
+        return BarrelBlock.inventoryAt(this, position);
+    }
+
+    @Override
+    public Optional<HopperInventory> hopperAt(final BlockPosition position) {
+        return HopperBlock.inventoryAt(this, position);
     }
 
     /**
@@ -617,6 +713,23 @@ public final class ServerWorld implements World {
         }
         final BlockEntity blockEntity = column.blockEntity(pos.blockX() & 15, pos.blockY(), pos.blockZ() & 15);
         return blockEntity == null ? null : blockEntity.dataOrEmpty();
+    }
+
+    /**
+     * Removes the block entity at {@code pos} and leaves the block as it is, for a block about to be
+     * removed whose block entity must go first, such as a container whose slots were just taken out.
+     * Called on the thread owning the block.
+     *
+     * @return {@code true} if there was one
+     */
+    public boolean removeBlockEntity(final BlockPosition pos) {
+        ThreadContexts.checkOwnedByCurrentThread(this, pos, "removeBlockEntity");
+        final ChunkColumn column = loadedColumn(pos.blockX() >> 4, pos.blockZ() >> 4);
+        if (column == null || column.removeBlockEntity(pos.blockX() & 15, pos.blockY(), pos.blockZ() & 15) == null) {
+            return false;
+        }
+        markDirty(pos.blockX() >> 4, pos.blockZ() >> 4);
+        return true;
     }
 
     /**
@@ -641,7 +754,7 @@ public final class ServerWorld implements World {
     public BlockState getBlock(final int x, final int y, final int z) throws IOException {
         final ChunkColumn column = getChunk(x >> 4, z >> 4);
         if (y < column.minY() || y >= column.minY() + column.height()) {
-            return BlockState.withoutProperties(BlockTypeKeys.AIR);
+            return BlockState.defaultOf(BlockTypeKeys.AIR);
         }
         return column.getBlock(x & 15, y, z & 15);
     }
@@ -676,7 +789,7 @@ public final class ServerWorld implements World {
                     final long k = it.nextLong();
                     final ChunkColumn chunk = loaded.get(k);
                     if (chunk != null) {
-                        storage.save(dimension, chunk);
+                        save(chunk);
                     }
                     dirty.remove(k);
                 }
@@ -699,7 +812,7 @@ public final class ServerWorld implements World {
                 while (columns.hasNext()) {
                     final ChunkColumn column = columns.next();
                     if (column != null) {
-                        storage.save(dimension, column);
+                        save(column);
                     }
                 }
                 dirty.clear();
@@ -745,6 +858,33 @@ public final class ServerWorld implements World {
 
     public void removeViewer(final ChunkViewSource viewer) {
         viewers.remove(viewer);
+    }
+
+    /**
+     * Forgets what the generator of this world keeps for chunks no player is near and no generation asked for
+     * since a time: the terrain and the half-decorated chunks around the areas players went through.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     */
+    public void expireGenerationCaches(final long unusedSince) {
+        final LongSet viewed = new LongOpenHashSet();
+        for (final ChunkViewSource viewer : viewers.getArray()) {
+            viewer.collectViewedChunks(viewed);
+        }
+        // the chunks a player sees, and those their decorations reach as the player walks on
+        final LongSet near = new LongOpenHashSet(viewed.size() * 2);
+        final LongIterator keys = viewed.iterator();
+        while (keys.hasNext()) {
+            final long key = keys.nextLong();
+            final int chunkX = (int) (key >> 32);
+            final int chunkZ = (int) key;
+            for (int dx = -GENERATION_MARGIN; dx <= GENERATION_MARGIN; dx++) {
+                for (int dz = -GENERATION_MARGIN; dz <= GENERATION_MARGIN; dz++) {
+                    near.add(ChunkPos.chunkKey(chunkX + dx, chunkZ + dz));
+                }
+            }
+        }
+        generator.expireCaches(unusedSince, near::contains);
     }
 
     public CompletableFuture<Integer> unloadUnusedChunks() {
@@ -803,7 +943,7 @@ public final class ServerWorld implements World {
                 if (dirty.remove(k)) {
                     final ChunkColumn chunk = loaded.get(k);
                     if (chunk != null) {
-                        storage.save(dimension, chunk);
+                        save(chunk);
                     }
                 }
                 unloadChunkEntities(chunkX, chunkZ);
@@ -891,21 +1031,64 @@ public final class ServerWorld implements World {
     }
 
     /**
-     * Sets who is told of the chunks read from disk: what was saved mid-way, such as a block a
-     * piston was moving, moves on from there.
+     * Sets who is told of the chunks loaded, read from disk or just generated: what a chunk holds
+     * mid-way, such as a block a piston was moving or a tick still due, moves on from there.
      *
-     * @param listener told of every chunk of this world read from disk, on the thread that read it
+     * @param listener listener told of every chunk of this world once loaded, on the thread that read or
+     *                 generated it
      */
-    public void setChunkReadListener(final ChunkReadListener listener) {
-        this.chunkReadListener = listener;
+    public void setChunkLoadListener(final ChunkLoadListener listener) {
+        this.chunkLoadListener = listener;
     }
 
     /**
-     * Told of a chunk that was just read from disk, rather than generated.
+     * Told of a chunk that was just loaded, read from disk or generated.
      */
     @FunctionalInterface
-    public interface ChunkReadListener {
-        void chunkRead(ServerWorld world, ChunkColumn column);
+    public interface ChunkLoadListener {
+        void chunkLoaded(ServerWorld world, ChunkColumn column);
+    }
+
+    /**
+     * Sets who is told of the block entities placed, such as the one of a hopper, which ticks.
+     *
+     * @param listener told of every block entity a placed block brings, on the thread placing it
+     */
+    public void setBlockEntityListener(final BlockEntityListener listener) {
+        this.blockEntityListener = listener;
+    }
+
+    /**
+     * Told of a block entity a placed block brings: a block of another type took the place of the
+     * previous one. The block entities of a chunk just loaded go to the {@link ChunkLoadListener}.
+     */
+    @FunctionalInterface
+    public interface BlockEntityListener {
+        void blockEntityPlaced(ServerWorld world, BlockPosition position, TypedKey<BlockEntityType> type);
+    }
+
+    /**
+     * Sets the scheduled ticks of every world, which this world schedules its ticks in and saves
+     * with its chunks.
+     *
+     * @param worldTicks the scheduled ticks of every world
+     */
+    public void setTicks(final ScheduledTickEngine worldTicks) {
+        this.ticks = new WorldScheduledTicks(this, worldTicks);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalStateException if the ticks of the worlds are not set yet
+     */
+    @Override
+    public ScheduledTicks ticks() {
+        final WorldScheduledTicks scheduled = ticks;
+        if (scheduled == null) {
+            throw new IllegalStateException("The scheduled ticks of " + key().asString() + " are not set up yet");
+        }
+        return scheduled;
     }
 
     private CompletableFuture<@Nullable Void> lightFlushFuture(final LongIterable chunkKeys) {
@@ -968,6 +1151,45 @@ public final class ServerWorld implements World {
         return configuration;
     }
 
+    /**
+     * Changes the configuration of this world while it runs: what reads it next follows the new one,
+     * such as the next hopper to tick.
+     *
+     * @param configuration the configuration of this world from now on
+     */
+    public void setConfiguration(final WorldConfiguration configuration) {
+        Preconditions.checkArgument(configuration != null, "The world %s needs a configuration, not null", key().asString());
+        this.configuration = configuration;
+    }
+
+    /**
+     * Gives where players join and respawn by default. The configured spawn is used, unless it was left to its
+     * default value on a world generated from noise: the spawn is then searched once, on dry ground near the origin.
+     *
+     * @return the spawn of this world
+     */
+    public Location spawnLocation() {
+        final WorldConfiguration.Gameplay.Spawn configured = configuration.gameplay().spawn();
+        final NoiseChunkGenerator noise = generator.noise();
+        if (noise == null || !configured.equals(WorldConfiguration.Gameplay.DEFAULTS.spawn())) {
+            return configured.location(this);
+        }
+        Location known = naturalSpawn;
+        if (known == null) {
+            synchronized (this) {
+                known = naturalSpawn;
+                if (known == null) {
+                    final int[] found = SpawnSearch.find(this, noise);
+                    known = found == null
+                            ? configured.location(this)
+                            : Location.of(this, found[0] + 0.5, found[1], found[2] + 0.5, configured.yaw(), configured.pitch());
+                    naturalSpawn = known;
+                }
+            }
+        }
+        return known;
+    }
+
     public int blockLightAt(final int x, final int y, final int z) {
         return lightManager.blockLight(x, y, z);
     }
@@ -1005,10 +1227,10 @@ public final class ServerWorld implements World {
         @Override
         public BlockState blockAt(final int x, final int y, final int z) {
             if (y < minY || y >= minY + height) {
-                return BlockState.withoutProperties(BlockTypeKeys.AIR);
+                return BlockState.defaultOf(BlockTypeKeys.AIR);
             }
             final ChunkColumn column = loadedColumn(x >> 4, z >> 4);
-            return column == null ? BlockState.withoutProperties(BlockTypeKeys.AIR) : column.getBlock(x & 15, y, z & 15);
+            return column == null ? BlockState.defaultOf(BlockTypeKeys.AIR) : column.getBlock(x & 15, y, z & 15);
         }
 
         @Override
@@ -1029,7 +1251,7 @@ public final class ServerWorld implements World {
             if (column == null) return null;
             return (localX, worldY, localZ) ->
                     (worldY < minY || worldY >= minY + height)
-                            ? BlockState.withoutProperties(BlockTypeKeys.AIR)
+                            ? BlockState.defaultOf(BlockTypeKeys.AIR)
                             : column.getBlock(localX, worldY, localZ);
         }
 
@@ -1055,6 +1277,11 @@ public final class ServerWorld implements World {
         }
 
         @Override
+        public boolean hasSkylight() {
+            return dimensionType.hasSkylight();
+        }
+
+        @Override
         public ColumnSnapshot snapshotAt(final int chunkX, final int chunkZ) {
             final ChunkColumn column = loadedColumn(chunkX, chunkZ);
             if (column == null) {
@@ -1062,7 +1289,7 @@ public final class ServerWorld implements World {
             }
             final BlockColumnAccess columnAccess = (localX, worldY, localZ) ->
                     (worldY < minY || worldY >= minY + height)
-                            ? BlockState.withoutProperties(BlockTypeKeys.AIR)
+                            ? BlockState.defaultOf(BlockTypeKeys.AIR)
                             : column.getBlock(localX, worldY, localZ);
             return new ColumnSnapshot(column.lightData(), columnAccess, column.topNonEmptySectionY(), column.lightPopulated());
         }

@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockTransformer;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:block_transformer} registry.
  */
+@MinecraftData
 public final class BlockTransformerKeys {
     /**
      * Key for {@code minecraft:axe}.
@@ -22,6 +24,11 @@ public final class BlockTransformerKeys {
     public static final TypedKey<BlockTransformer> HOE = create("hoe");
 
     /**
+     * Key for {@code minecraft:honeycomb}.
+     */
+    public static final TypedKey<BlockTransformer> HONEYCOMB = create("honeycomb");
+
+    /**
      * Key for {@code minecraft:shovel}.
      */
     public static final TypedKey<BlockTransformer> SHOVEL = create("shovel");
@@ -29,6 +36,7 @@ public final class BlockTransformerKeys {
     private static final List<TypedKey<BlockTransformer>> VALUES = List.of(
         AXE,
         HOE,
+        HONEYCOMB,
         SHOVEL
     );
 

@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.item.data.DataComponentType;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:data_component_type} registry.
  */
+@MinecraftData
 public final class DataComponentTypeKeys {
     /**
      * Key for {@code minecraft:additional_trade_cost}.
@@ -215,6 +217,11 @@ public final class DataComponentTypeKeys {
      * Key for {@code minecraft:debug_stick_state}.
      */
     public static final TypedKey<DataComponentType<?>> DEBUG_STICK_STATE = create("debug_stick_state");
+
+    /**
+     * Key for {@code minecraft:dispense_behavior}.
+     */
+    public static final TypedKey<DataComponentType<?>> DISPENSE_BEHAVIOR = create("dispense_behavior");
 
     /**
      * Key for {@code minecraft:dye}.
@@ -663,6 +670,7 @@ public final class DataComponentTypeKeys {
         DAMAGE_TYPE,
         DEATH_PROTECTION,
         DEBUG_STICK_STATE,
+        DISPENSE_BEHAVIOR,
         DYE,
         DYED_COLOR,
         ENCHANTABLE,

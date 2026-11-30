@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.permission;
 
+import fr.euphyllia.fidorial.server.inventory.EnderChestRows;
 import fr.fidorial.permission.PermissionDefinition;
 import fr.fidorial.permission.PermissionRegistry;
 
@@ -46,12 +47,16 @@ public final class DefaultPermissions {
                 command("plugins", "List the plugins and see why one failed to start."),
                 command("respawn", "Respawns players stuck on the death screen, without waiting for them to click the button."),
                 command("spawnpoint", "Sets where players respawn, in the world they are currently in."),
+                command("seed", "Allows you to know the world seed"),
                 command("stop", "Stop the server."),
                 command("summon", "Summon an entity."),
                 command("teleport", "Teleport entities."),
                 command("tick", "Freeze, step or change the tick rate of the game."),
                 command("time", "Change the time of a world."),
                 command("tps", "View per-region TPS."),
+                command("tpsbar", "Toggle a live bar showing the TPS, MSPT, ping, memory and thread load."),
+                command("tpsbar.others", "Toggle the TPS bar of other players."),
+                command("transfer", "Send players to another server."),
                 command("weather", "Change the weather."),
                 command("whitelist", "Manage the whitelist."),
                 command("posteffect", "Manage the active post effects on a player."),
@@ -60,6 +65,7 @@ public final class DefaultPermissions {
                 PermissionDefinition.operatorOnly(
                         "minecraft.command.selector", "Use entity selectors (@a, @p, @e, @s)."),
                 PermissionDefinition.operatorOnly(DEBUG_SUBSCRIPTIONS, "Use the client debug renderers.")));
+        registry.defineAll(EnderChestRows.permissions());
     }
 
     private static PermissionDefinition command(final String name, final String description) {

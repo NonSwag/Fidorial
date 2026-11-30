@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DebugSubscription;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:debug_subscription} registry.
  */
+@MinecraftData
 public final class DebugSubscriptionKeys {
     /**
      * Key for {@code minecraft:bee_hives}.
@@ -92,22 +95,22 @@ public final class DebugSubscriptionKeys {
     public static final TypedKey<DebugSubscription> VILLAGE_SECTIONS = create("village_sections");
 
     private static final List<TypedKey<DebugSubscription>> VALUES = List.of(
-        BEE_HIVES,
-        BEES,
-        BRAINS,
-        BREEZES,
-        DEDICATED_SERVER_TICK_TIME,
-        ENTITY_BLOCK_INTERSECTIONS,
-        ENTITY_PATHS,
-        GAME_EVENT_LISTENERS,
-        GAME_EVENTS,
-        GOAL_SELECTORS,
-        NEIGHBOR_UPDATES,
-        POIS,
-        RAIDS,
-        REDSTONE_WIRE_ORIENTATIONS,
-        STRUCTURES,
-        VILLAGE_SECTIONS
+            BEE_HIVES,
+            BEES,
+            BRAINS,
+            BREEZES,
+            DEDICATED_SERVER_TICK_TIME,
+            ENTITY_BLOCK_INTERSECTIONS,
+            ENTITY_PATHS,
+            GAME_EVENT_LISTENERS,
+            GAME_EVENTS,
+            GOAL_SELECTORS,
+            NEIGHBOR_UPDATES,
+            POIS,
+            RAIDS,
+            REDSTONE_WIRE_ORIENTATIONS,
+            STRUCTURES,
+            VILLAGE_SECTIONS
     );
 
     private DebugSubscriptionKeys() {

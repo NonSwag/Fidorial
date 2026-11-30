@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.TestInstance;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:test_instance} registry.
  */
+@MinecraftData
 public final class TestInstanceKeys {
     /**
      * Key for {@code minecraft:always_pass}.
@@ -17,7 +20,7 @@ public final class TestInstanceKeys {
     public static final TypedKey<TestInstance> ALWAYS_PASS = create("always_pass");
 
     private static final List<TypedKey<TestInstance>> VALUES = List.of(
-        ALWAYS_PASS
+            ALWAYS_PASS
     );
 
     private TestInstanceKeys() {

@@ -4,6 +4,9 @@ import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ExperienceOrb;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.gamerule.WorldGameRules;
+import fr.fidorial.inventory.BarrelInventory;
+import fr.fidorial.inventory.ChestInventory;
+import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
@@ -12,6 +15,7 @@ import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.world.block.BlockRegistry;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
+import fr.fidorial.world.tick.ScheduledTicks;
 import fr.fidorial.world.time.DayNightCycle;
 import fr.fidorial.world.weather.WeatherManager;
 import net.kyori.adventure.audience.ForwardingAudience;
@@ -95,6 +99,13 @@ public interface World extends Keyed, ForwardingAudience {
      * @since 0.1.0
      */
     RegionizedScheduler scheduler();
+
+    /**
+     * {@return the ticks blocks and fluids scheduled in this world}, saved with their chunks
+     *
+     * @since 0.1.0
+     */
+    ScheduledTicks ticks();
 
     /**
      * Gets a chunk, loading or generating it when needed.
@@ -248,6 +259,44 @@ public interface World extends Keyed, ForwardingAudience {
      * @since 0.1.0
      */
     CompletableFuture<Boolean> setBlockStateId(BlockPosition position, int stateId);
+
+    /**
+     * Gets the chest at a position: a chest, a trapped chest or a copper chest.
+     *
+     * <p>The inventory reads and writes the block entity of the chest; to see the large chest it may
+     * be half of, as players do, use {@link ChestInventory#doubleChest()}. Use it on the thread of
+     * the region owning the position.</p>
+     *
+     * @param position the block position
+     * @return the slots of the chest, empty when there is no chest there or its chunk is not loaded
+     * @since 0.1.0
+     */
+    Optional<ChestInventory> chestAt(BlockPosition position);
+
+    /**
+     * Gets the barrel at a position.
+     *
+     * <p>The inventory reads and writes the block entity of the barrel, and shows the rows the
+     * configuration of this world gives barrels. Use it on the thread of the region owning the
+     * position.</p>
+     *
+     * @param position the block position
+     * @return the slots of the barrel, empty when there is no barrel there or its chunk is not loaded
+     * @since 0.1.0
+     */
+    Optional<BarrelInventory> barrelAt(BlockPosition position);
+
+    /**
+     * Gets the hopper at a position.
+     *
+     * <p>The inventory reads and writes the block entity of the hopper. Use it on the thread of the
+     * region owning the position.</p>
+     *
+     * @param position the block position
+     * @return the slots of the hopper, empty when there is no hopper there or its chunk is not loaded
+     * @since 0.1.0
+     */
+    Optional<HopperInventory> hopperAt(BlockPosition position);
 
     /**
      * {@return the block light level at a position, between {@code 0} and {@code 15}}

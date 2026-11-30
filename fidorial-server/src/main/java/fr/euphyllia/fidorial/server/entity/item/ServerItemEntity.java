@@ -21,6 +21,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositio
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
+import fr.euphyllia.fidorial.server.world.fluid.FluidCurrents;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.inventory.PlayerInventory;
@@ -49,7 +51,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class ServerItemEntity extends AbstractEntity implements ItemEntity {
 
-    /** Item entity data: the stack, after the 8 entries every entity has. */
+    /**
+     * Item entity data: the stack, after the 8 entries every entity has.
+     */
     private static final int METADATA_ITEM = 8;
     private static final int METADATA_TYPE_SLOT = 7;
 
@@ -63,7 +67,9 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private static final double WATER_LIFT = 5.0E-4;
     private static final double MAX_WATER_RISE = 0.06;
 
-    /** How far a single movement step may go, so that a fast item does not tunnel through a block. */
+    /**
+     * How far a single movement step may go, so that a fast item does not tunnel through a block.
+     */
     private static final double MAX_STEP = 0.2;
     private static final double EPSILON = 1.0E-7;
 
@@ -73,21 +79,29 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
      */
     private static final double IMPACT_THRESHOLD = GRAVITY * 1.5;
 
-    /** How far below the bottom of the world an item falls before it is gone. */
+    /**
+     * How far below the bottom of the world an item falls before it is gone.
+     */
     private static final int VOID_DEPTH = 64;
 
-    /** How close two items must be to merge, on top of touching: half a block sideways. */
+    /**
+     * How close two items must be to merge, on top of touching: half a block sideways.
+     */
     private static final double MERGE_REACH = 0.5;
     private static final int MERGE_INTERVAL_MOVING = 2;
     private static final int MERGE_INTERVAL_STILL = 40;
 
-    /** A player picks an item up from this far around their hitbox, sideways then up and down. */
+    /**
+     * A player picks an item up from this far around their hitbox, sideways then up and down.
+     */
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_VERTICAL = 0.5;
     private static final double PLAYER_HALF_WIDTH = 0.3;
     private static final double PLAYER_HEIGHT = 1.8;
 
-    /** The longest the client goes without a full position. */
+    /**
+     * The longest the client goes without a full position.
+     */
     private static final int POSITION_SYNC_INTERVAL = 60;
 
     /**
@@ -285,10 +299,12 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
             return;
         }
 
+        driftWithCurrents(world, before);
         move(world, before, inside.isFluid());
         if (isRemoved()) {
             return;
         }
+        riseWithBubbles(world);
 
         final boolean moved = !location().equals(before);
         final int mergeInterval = moved ? MERGE_INTERVAL_MOVING : MERGE_INTERVAL_STILL;
@@ -300,6 +316,33 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
         if (!isRemoved()) {
             syncToClients();
+        }
+    }
+
+    /**
+     * Lets the bubble columns this item goes through push it, once it moved.
+     */
+    private void riseWithBubbles(final ServerWorld world) {
+        final Location at = location();
+        velocityY = BubbleColumnBlock.push(world, at.x() - HALF_WIDTH, at.y(), at.z() - HALF_WIDTH,
+                at.x() + HALF_WIDTH, at.y() + HEIGHT, at.z() + HALF_WIDTH, velocityY);
+    }
+
+    /**
+     * Lets the currents of the water and lava this item is in push it, before it moves.
+     */
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
+    private void driftWithCurrents(final ServerWorld world, final Location at) {
+        if (!FidorialServer.isInitialized()) {
+            return;
+        }
+        final FluidCurrents.Impulse impulse = FidorialServer.getInstance().worlds().fluids().currents().push(world,
+                at.x() - HALF_WIDTH, at.y(), at.z() - HALF_WIDTH, at.x() + HALF_WIDTH, at.y() + HEIGHT, at.z() + HALF_WIDTH,
+                velocityX, velocityZ);
+        if (!impulse.isNone()) {
+            velocityX += impulse.x();
+            velocityY += impulse.y();
+            velocityZ += impulse.z();
         }
     }
 
@@ -387,13 +430,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         velocityZ = vz;
 
         if (x != from.x() || y != from.y() || z != from.z()) {
-            final Location to = from.with(x, y, z);
-            setLocation(to);
-            final ChunkPos fromChunk = from.chunk();
-            final ChunkPos toChunk = to.chunk();
-            if (!fromChunk.equals(toChunk)) {
-                world.entityMoved(this, fromChunk, toChunk);
-            }
+            moveWithin(world, from.with(x, y, z));
         }
     }
 

@@ -1,0 +1,7 @@
+// Fidorial's plugin settings for this module
+{
+  // Libraries the server downloads before loading this plugin (was Gradle's `fidorialLibrary`). They are
+  // compile-only here; scripts/PluginLibraries.java writes their resolved graph, transitive dependencies
+  // included, into META-INF/fidorial/libraries.list.
+  "libraries": ["org.apache.commons:commons-text"]
+}

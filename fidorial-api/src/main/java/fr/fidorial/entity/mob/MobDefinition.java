@@ -97,7 +97,7 @@ public record MobDefinition(
 
         /**
          * @param movementSpeed the walking speed, on the scale of vanilla's {@code movement_speed}
-         *                   attribute: {@code 0.2} for a cow, {@code 0.23} for a zombie
+         *                      attribute: {@code 0.2} for a cow, {@code 0.23} for a zombie
          * @return this builder
          * @since 0.1.0
          */

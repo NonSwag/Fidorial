@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.RecipeDisplay;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:recipe_display} registry.
  */
+@MinecraftData
 public final class RecipeDisplayKeys {
     /**
      * Key for {@code minecraft:crafting_shaped}.
@@ -37,11 +40,11 @@ public final class RecipeDisplayKeys {
     public static final TypedKey<RecipeDisplay> STONECUTTER = create("stonecutter");
 
     private static final List<TypedKey<RecipeDisplay>> VALUES = List.of(
-        CRAFTING_SHAPED,
-        CRAFTING_SHAPELESS,
-        FURNACE,
-        SMITHING,
-        STONECUTTER
+            CRAFTING_SHAPED,
+            CRAFTING_SHAPELESS,
+            FURNACE,
+            SMITHING,
+            STONECUTTER
     );
 
     private RecipeDisplayKeys() {

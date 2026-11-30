@@ -1,10 +1,10 @@
 package fr.euphyllia.fidorial.server.console.command;
 
-import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.command.CommandManager;
 import fr.euphyllia.fidorial.server.console.command.brigadier.FidorialCommandCompleter;
 import fr.euphyllia.fidorial.server.console.command.brigadier.FidorialCommandHighlighter;
 import fr.euphyllia.fidorial.server.console.command.brigadier.FidorialConsoleParser;
+import fr.fidorial.Server;
 import fr.fidorial.command.CommandSource;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jline.reader.EndOfFileException;
@@ -23,13 +23,21 @@ public class ConsoleCommandReader {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ConsoleCommandReader.class);
 
+    private final Server server;
     private final CommandManager commandManager;
     private final BooleanSupplier serverRunning;
+    private final BooleanSupplier serverStarted;
     private final AtomicBoolean started = new AtomicBoolean(false);
 
-    public ConsoleCommandReader(final CommandManager commandManager, final BooleanSupplier serverRunning) {
+    /**
+     * @param serverRunning whether the server is starting or running: the console is read as long as it is
+     * @param serverStarted whether the server has fully started: commands typed before are rejected
+     */
+    public ConsoleCommandReader(final Server server, final CommandManager commandManager, final BooleanSupplier serverRunning, final BooleanSupplier serverStarted) {
+        this.server = server;
         this.commandManager = commandManager;
         this.serverRunning = serverRunning;
+        this.serverStarted = serverStarted;
     }
 
     public void start() {
@@ -41,7 +49,7 @@ public class ConsoleCommandReader {
     }
 
     private void run() {
-        final Supplier<CommandSource> consoleSource = () -> FidorialServer.getInstance().commands().console().commandSource();
+        final Supplier<CommandSource> consoleSource = () -> server.console().commandSource();
 
         try (final Terminal terminal = TerminalBuilder.builder().system(true).build()) {
             final LineReader lineReader = LineReaderBuilder.builder()
@@ -59,7 +67,7 @@ public class ConsoleCommandReader {
                 try {
                     line = lineReader.readLine(prompt);
                 } catch (final UserInterruptException | EndOfFileException e) {
-                    FidorialServer.getInstance().shutdown();
+                    server.shutdown();
                     break;
                 }
 
@@ -68,7 +76,13 @@ public class ConsoleCommandReader {
                 line = line.stripTrailing();
                 if (line.isBlank()) continue;
 
-                commandManager.dispatchAsync(FidorialServer.getInstance().commands().console().commandSource(), line);
+                // Since 26.4-pre-1 console commands are rejected while the server is starting.
+                if (!serverStarted.getAsBoolean()) {
+                    LOGGER.warn("Rejecting command '{}', the server has not started", line);
+                    continue;
+                }
+
+                commandManager.dispatchAsync(consoleSource.get(), line);
             }
         } catch (final IOException e) {
             LOGGER.warn("Console reading interrupted: {}", e.getMessage());

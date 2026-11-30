@@ -1,5 +1,6 @@
 package fr.fidorial.sound;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.annotation.SinceMinecraft;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
@@ -12,6 +13,7 @@ import net.kyori.adventure.sound.Sound;
  *
  * @since 0.1.0
  */
+@MinecraftData
 public final class SoundEvents {
 
     // --- Creeper ---
@@ -202,6 +204,65 @@ public final class SoundEvents {
      * @since 0.1.0
      */
     public static final Sound.Type DYE_USE = of("item.dye.use");
+
+    // --- Enderman ---
+    /**
+     * The {@code minecraft:entity.enderman.ambient} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMAN_AMBIENT = of("entity.enderman.ambient");
+
+    /**
+     * The {@code minecraft:entity.enderman.scream} sound event, played instead of the ambient sound
+     * while an enderman has a target.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMAN_SCREAM = of("entity.enderman.scream");
+
+    /**
+     * The {@code minecraft:entity.enderman.teleport} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMAN_TELEPORT = of("entity.enderman.teleport");
+
+    /**
+     * The {@code minecraft:entity.enderman.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMAN_HURT = of("entity.enderman.hurt");
+
+    /**
+     * The {@code minecraft:entity.enderman.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMAN_DEATH = of("entity.enderman.death");
+
+    // --- Endermite ---
+    /**
+     * The {@code minecraft:entity.endermite.ambient} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMITE_AMBIENT = of("entity.endermite.ambient");
+
+    /**
+     * The {@code minecraft:entity.endermite.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMITE_HURT = of("entity.endermite.hurt");
+
+    /**
+     * The {@code minecraft:entity.endermite.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type ENDERMITE_DEATH = of("entity.endermite.death");
 
     // --- Pig ---
     /**
@@ -813,6 +874,256 @@ public final class SoundEvents {
      * @since 0.1.0
      */
     public static final Sound.Type PLAYER_DEATH = of("entity.player.death");
+
+    // --- Silverfish ---
+    /**
+     * The {@code minecraft:entity.silverfish.ambient} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SILVERFISH_AMBIENT = of("entity.silverfish.ambient");
+
+    /**
+     * The {@code minecraft:entity.silverfish.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SILVERFISH_HURT = of("entity.silverfish.hurt");
+
+    /**
+     * The {@code minecraft:entity.silverfish.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SILVERFISH_DEATH = of("entity.silverfish.death");
+
+    // --- Slime ---
+    /**
+     * The {@code minecraft:entity.slime.attack} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_ATTACK = of("entity.slime.attack");
+
+    /**
+     * The {@code minecraft:entity.slime.jump} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_JUMP = of("entity.slime.jump");
+
+    /**
+     * The {@code minecraft:entity.slime.jump_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_JUMP_SMALL = of("entity.slime.jump_small");
+
+    /**
+     * The {@code minecraft:entity.slime.squish} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_SQUISH = of("entity.slime.squish");
+
+    /**
+     * The {@code minecraft:entity.slime.squish_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_SQUISH_SMALL = of("entity.slime.squish_small");
+
+    /**
+     * The {@code minecraft:entity.slime.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_HURT = of("entity.slime.hurt");
+
+    /**
+     * The {@code minecraft:entity.slime.hurt_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_HURT_SMALL = of("entity.slime.hurt_small");
+
+    /**
+     * The {@code minecraft:entity.slime.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_DEATH = of("entity.slime.death");
+
+    /**
+     * The {@code minecraft:entity.slime.death_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SLIME_DEATH_SMALL = of("entity.slime.death_small");
+
+    // --- Magma cube ---
+    /**
+     * The {@code minecraft:entity.magma_cube.jump} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_JUMP = of("entity.magma_cube.jump");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.squish} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_SQUISH = of("entity.magma_cube.squish");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.squish_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_SQUISH_SMALL = of("entity.magma_cube.squish_small");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_HURT = of("entity.magma_cube.hurt");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.hurt_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_HURT_SMALL = of("entity.magma_cube.hurt_small");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_DEATH = of("entity.magma_cube.death");
+
+    /**
+     * The {@code minecraft:entity.magma_cube.death_small} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type MAGMA_CUBE_DEATH_SMALL = of("entity.magma_cube.death_small");
+
+    // --- Sulfur cube ---
+    /**
+     * The {@code minecraft:entity.sulfur_cube.jump} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_JUMP = of("entity.sulfur_cube.jump");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.absorb} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_ABSORB = of("entity.sulfur_cube.absorb");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.eject} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_EJECT = of("entity.sulfur_cube.eject");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.bounce} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_BOUNCE = of("entity.sulfur_cube.bounce");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.squish} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_SQUISH = of("entity.sulfur_cube.squish");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_HURT = of("entity.sulfur_cube.hurt");
+
+    /**
+     * The {@code minecraft:entity.sulfur_cube.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SULFUR_CUBE_DEATH = of("entity.sulfur_cube.death");
+
+    /**
+     * The {@code minecraft:entity.small_sulfur_cube.jump} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SMALL_SULFUR_CUBE_JUMP = of("entity.small_sulfur_cube.jump");
+
+    /**
+     * The {@code minecraft:entity.small_sulfur_cube.squish} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SMALL_SULFUR_CUBE_SQUISH = of("entity.small_sulfur_cube.squish");
+
+    /**
+     * The {@code minecraft:entity.small_sulfur_cube.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SMALL_SULFUR_CUBE_HURT = of("entity.small_sulfur_cube.hurt");
+
+    /**
+     * The {@code minecraft:entity.small_sulfur_cube.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SMALL_SULFUR_CUBE_DEATH = of("entity.small_sulfur_cube.death");
+
+    /**
+     * The {@code minecraft:entity.small_sulfur_cube.eat} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SMALL_SULFUR_CUBE_EAT = of("entity.small_sulfur_cube.eat");
+
+    // --- Spider ---
+    /**
+     * The {@code minecraft:entity.spider.ambient} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SPIDER_AMBIENT = of("entity.spider.ambient");
+
+    /**
+     * The {@code minecraft:entity.spider.hurt} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SPIDER_HURT = of("entity.spider.hurt");
+
+    /**
+     * The {@code minecraft:entity.spider.death} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SPIDER_DEATH = of("entity.spider.death");
+
+    /**
+     * The {@code minecraft:entity.spider.step} sound event.
+     *
+     * @since 0.1.0
+     */
+    public static final Sound.Type SPIDER_STEP = of("entity.spider.step");
 
     private SoundEvents() {
     }

@@ -2,11 +2,14 @@ package fr.euphyllia.fidorial.testplugin;
 
 import fr.euphyllia.fidorial.testplugin.command.ApiTestCommand;
 import fr.euphyllia.fidorial.testplugin.command.BiomeCommand;
+import fr.euphyllia.fidorial.testplugin.command.CookieTestCommand;
 import fr.euphyllia.fidorial.testplugin.command.CustomMobCommand;
 import fr.euphyllia.fidorial.testplugin.command.DialogCommand;
 import fr.euphyllia.fidorial.testplugin.command.EffectTestCommand;
 import fr.euphyllia.fidorial.testplugin.command.ItemCommand;
+import fr.euphyllia.fidorial.testplugin.command.MessagingTestCommand;
 import fr.euphyllia.fidorial.testplugin.command.PregenCommand;
+import fr.euphyllia.fidorial.testplugin.command.TransferTestCommand;
 import fr.euphyllia.fidorial.testplugin.command.WorldgenCommand;
 import fr.euphyllia.fidorial.testplugin.dialog.TestDialogs;
 import fr.euphyllia.fidorial.testplugin.effect.TestEffects;
@@ -19,8 +22,7 @@ import fr.euphyllia.fidorial.testplugin.recipe.TestRecipes;
 import fr.euphyllia.fidorial.testplugin.terrain.TestBiomes;
 import fr.euphyllia.fidorial.testplugin.terrain.TestChatTypes;
 import fr.euphyllia.fidorial.testplugin.terrain.TestDimensionTypes;
-import fr.euphyllia.fidorial.testplugin.worldgen.GeneratorSettings;
-import fr.euphyllia.fidorial.testplugin.worldgen.OverworldGenerator;
+import fr.euphyllia.fidorial.testplugin.transfer.TransferTickets;
 import fr.fidorial.Server;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSender;
@@ -38,15 +40,12 @@ import fr.fidorial.event.server.GameRuleChangeEvent;
 import fr.fidorial.event.server.ServerStartedEvent;
 import fr.fidorial.event.server.ServerStatusRequestEvent;
 import fr.fidorial.event.server.ServerStoppingEvent;
-import fr.fidorial.math.Location;
 import fr.fidorial.plugin.Plugin;
 import fr.fidorial.plugin.PluginContext;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.service.ServicePriority;
 import fr.fidorial.status.ServerStatus;
-import fr.fidorial.world.World;
-import fr.fidorial.world.generation.WorldGenerator;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.chat.SignedMessage;
 import net.kyori.adventure.resource.ResourcePackInfo;
@@ -62,48 +61,22 @@ import org.jspecify.annotations.Nullable;
 
 import java.net.URI;
 import java.util.Locale;
-import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class TestPlugin implements Plugin {
 
-    private static final String SEED_PROPERTY = "fidorial.worldgen.seed";
-
-    private static final long DEFAULT_SEED = 20260716L;
-
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
     private final AtomicLong eventCount = new AtomicLong();
+    private final TransferTickets transferTickets = TransferTickets.fromSystemProperty();
     public @Nullable ComponentLogger logger;
     public @Nullable Server server;
     private @Nullable PluginContext context;
     private volatile @Nullable PregenTask task;
-    private @Nullable OverworldGenerator generator;
     private @Nullable ResourcePackRequest resourcePackRequest;
     private boolean forceDisablePlugin = false;
-
-    private static long resolveSeed(final ComponentLogger logger) {
-        final String property = System.getProperty(SEED_PROPERTY);
-        if (property == null || property.isBlank()) {
-            return DEFAULT_SEED;
-        }
-        if (property.equalsIgnoreCase("random")) {
-            final long random = new Random().nextLong();
-            logger.info("[TestPlugin] Randomly selected seed: {}", random);
-            return random;
-        }
-        try {
-            return Long.parseLong(property.trim());
-        } catch (final NumberFormatException invalid) {
-            return property.hashCode();
-        }
-    }
-
-    public @Nullable OverworldGenerator generator() {
-        return generator;
-    }
 
     public PregenTask getTask() {
         return task;
@@ -119,6 +92,10 @@ public final class TestPlugin implements Plugin {
 
     public long eventCount() {
         return eventCount.get();
+    }
+
+    public TransferTickets transferTickets() {
+        return transferTickets;
     }
 
     @Override
@@ -140,26 +117,6 @@ public final class TestPlugin implements Plugin {
         CompanionMobs.register(context.server().registries().mobs(), this, context.logger());
         TestEffects.registerAll(context.server().registries().effects(), this, context.logger());
         TestEnchantments.registerAll(context.server().registries(), this, context.logger());
-
-        final long seed = resolveSeed(context.logger());
-        this.generator = new OverworldGenerator(GeneratorSettings.defaults(seed));
-
-        context.services().register(WorldGenerator.class, generator, this);
-        context.logger().info(
-                "[TestPlugin] Overworld generator saving (seed={}, sea level={})",
-                seed,
-                generator.settings().seaLevel());
-
-        final int[] spawn = generator.findSpawn(0, 0, 4000, -64, 319);
-        if (spawn == null) {
-            context.logger().warn("[TestPlugin] No spawn point found near the origin.");
-        } else {
-            context.logger().info(
-                    "[TestPlugin] Spawn point coordinates: spawn-x={} spawn-y={} spawn-z={}",
-                    spawn[0] + 0.5,
-                    spawn[1],
-                    spawn[2] + 0.5);
-        }
 
         logger.info(
                 "[TestPlugin] onLoad OK - id={} version={} dataFolder={}",
@@ -278,11 +235,11 @@ public final class TestPlugin implements Plugin {
             if (resourcePackRequest != null) {
                 player.sendResourcePacks(resourcePackRequest);
             }
-            final int totalExp = player.totalExperience();
-            player.giveExperience(totalExp + 1);
-            final Location at = player.location();
-            final World world = at.world();
-            world.scheduler().executeDelayed(world.key(), at.chunk(), () -> world.dropExperience(at, totalExp), 20*10);
+//            final int totalExp = player.totalExperience();
+//            player.giveExperience(totalExp + 1);
+//            final Location at = player.location();
+//            final World world = at.world();
+//            world.scheduler().executeDelayed(world.key(), at.chunk(), () -> world.dropExperience(at, totalExp), 20*10);
         });
 
         events.subscribe(PlayerQuitEvent.class, e -> {
@@ -405,10 +362,28 @@ public final class TestPlugin implements Plugin {
         final boolean cancelLogin = false;
         events.subscribe(PlayerLoginAttemptEvent.class, e -> {
             eventCount.incrementAndGet();
-            logger.info("[TestPlugin][event] login attempt de {} (auth={})", e.profile().name(), e.authenticated());
+            logger.info("[TestPlugin][event] login attempt de {} (auth={}, transferred={})",
+                    e.profile().name(), e.authenticated(), e.transferred());
             if (!cancelLogin) return;
             e.setCancelled(cancelLogin);
             e.refuse(Component.text("Server under maintenance", NamedTextColor.RED));
+        });
+
+        // A player transferred here by /testtransfer carries a signed ticket: the login waits for the cookie.
+        final boolean requireTransferTicket = false;
+        if (transferTickets.usesDefaultSecret()) {
+            logger.warn("[TestPlugin] Transfer tickets are signed with the default secret: "
+                    + "start every server with -Dfidorial.test.transfer-secret=<the same secret>");
+        }
+        events.subscribe(PlayerLoginAttemptEvent.class, e -> {
+            if (!e.transferred()) return;
+            e.retrieveCookie(TransferTickets.COOKIE, cookie -> {
+                final TransferTickets.Verdict verdict = transferTickets.verify(cookie, e.profile().uuid());
+                logger.info("[TestPlugin][event] {} was transferred here, ticket: {}", e.profile().name(), verdict);
+                if (verdict != TransferTickets.Verdict.VALID && requireTransferTicket) {
+                    e.refuse(Component.text("Join through the lobby (transfer ticket " + verdict + ")", NamedTextColor.RED));
+                }
+            });
         });
 
         final boolean lockPvp = false;
@@ -434,5 +409,8 @@ public final class TestPlugin implements Plugin {
         registry.register(context.meta(), new CustomMobCommand(this).create());
         registry.register(context.meta(), new ItemCommand(this).create());
         registry.register(context.meta(), new EffectTestCommand(this).create());
+        registry.register(context.meta(), new TransferTestCommand(this).create());
+        registry.register(context.meta(), new CookieTestCommand(this).create());
+        registry.register(context.meta(), new MessagingTestCommand(this, context.messenger()).create());
     }
 }

@@ -63,7 +63,6 @@ public final class ItemPropertiesGenerator {
      * @param registryDataPackage package the class is written into
      * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
      * @param outputDirectory     generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> items,
@@ -95,6 +94,7 @@ public final class ItemPropertiesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-item stack size, durability, repair materials and equipment slot.\n\n")
                 .addJavadoc("<p>Joined from Mojang's item registry and items reports and PrismarineJS's\n")
                 .addJavadoc("{@code minecraft-data} items report; do not edit.</p>\n\n")

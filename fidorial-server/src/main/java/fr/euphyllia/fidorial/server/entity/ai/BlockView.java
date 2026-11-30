@@ -5,6 +5,9 @@ import fr.euphyllia.fidorial.server.world.ServerChunk;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockCollision;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.fluid.FluidBlockCodec;
+import fr.euphyllia.fidorial.server.world.fluid.FluidStateImpl;
+import fr.euphyllia.fidorial.server.world.fluid.FluidType;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
@@ -26,7 +29,7 @@ public class BlockView {
 
     public static @Nullable BlockState blockAt(final ServerWorld world, final int x, final int y, final int z) {
         if (y < world.minY() || y >= world.minY() + world.height()) {
-            return BlockState.withoutProperties(BlockTypeKeys.AIR);
+            return BlockState.defaultOf(BlockTypeKeys.AIR);
         }
         final Optional<Chunk> optionalChunk = world.chunkIfLoaded(x >> 4, z >> 4);
         if (optionalChunk.isEmpty()) return null;
@@ -50,7 +53,7 @@ public class BlockView {
         if (state.isAir()) {
             return true;
         }
-        if (state.name().equals(BlockTypeKeys.LAVA) || isPowderSnow(state)) {
+        if (state.isLava() || isPowderSnow(state)) {
             return false;
         }
 
@@ -60,30 +63,38 @@ public class BlockView {
     /**
      * {@return the height the water of a block reaches, {@link Double#NaN} if it holds none}
      *
-     * <p>As in Vanilla, a source fills 8/9 of its block, flowing water loses 1/9 per level, and water
-     * under water fills the whole block.</p>
+     * <p>A source fills 8/9 of its block, flowing water 1/9 less per level, falling water 8/9 too,
+     * and water under water fills the whole block.</p>
      */
     public static double waterSurface(final ServerWorld world, final int x, final int y, final int z) {
-        final BlockState state = blockAt(world, x, y, z);
-        if (state == null || !state.isWater()) {
+        return surface(world, x, y, z, FluidType.WATER);
+    }
+
+    /**
+     * {@return {@code true} if a point is under the surface of the water of its block}
+     */
+    public static boolean isInWater(final ServerWorld world, final double x, final double y, final double z) {
+        final double surface = waterSurface(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+        return !Double.isNaN(surface) && y < surface;
+    }
+
+    /**
+     * {@return the height the lava of a block reaches, {@link Double#NaN} if it holds none}, as
+     * {@link #waterSurface} for water
+     */
+    public static double lavaSurface(final ServerWorld world, final int x, final int y, final int z) {
+        return surface(world, x, y, z, FluidType.LAVA);
+    }
+
+    private static double surface(final ServerWorld world, final int x, final int y, final int z, final FluidType type) {
+        final FluidStateImpl fluid = FluidBlockCodec.fromBlock(blockAt(world, x, y, z));
+        if (fluid.type() != type) {
             return Double.NaN;
         }
-        final BlockState above = blockAt(world, x, y + 1, z);
-        if (above != null && above.isWater()) {
+        if (FluidBlockCodec.fromBlock(blockAt(world, x, y + 1, z)).type() == type) {
             return y + 1.0;
         }
-        int level = 0;
-        if (state.name().equals(BlockTypeKeys.WATER)) {
-            final String property = state.properties().get("level");
-            if (property != null) {
-                try {
-                    level = Integer.parseInt(property);
-                } catch (final NumberFormatException ignored) {
-                    level = 0;
-                }
-            }
-        }
-        return level >= 8 ? y + 1.0 : y + (8 - level) / 9.0;
+        return y + fluid.ownHeight();
     }
 
     public static boolean isPowderSnow(final BlockState state) {

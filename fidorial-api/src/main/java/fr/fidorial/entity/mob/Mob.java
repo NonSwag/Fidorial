@@ -75,7 +75,7 @@ public interface Mob extends LivingEntity {
 
     /**
      * @return the walking speed this mob uses when no goal overrides it, on the scale of vanilla's
-     *         {@code movement_speed} attribute: {@code 0.2} for a cow, {@code 0.23} for a zombie
+     * {@code movement_speed} attribute: {@code 0.2} for a cow, {@code 0.23} for a zombie
      * @since 0.1.0
      */
     double movementSpeed();

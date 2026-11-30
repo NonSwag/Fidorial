@@ -27,7 +27,7 @@ public final class EntityRegionStorage implements AutoCloseable {
     }
 
     private <R extends @Nullable Object> R withRegion(final Dimension dim, final int chunkX, final int chunkZ,
-                             final RegionFileCache.RegionAction<R> action) throws IOException {
+                                                      final RegionFileCache.RegionAction<R> action) throws IOException {
         final int rx = RegionConstants.chunkToRegion(chunkX);
         final int rz = RegionConstants.chunkToRegion(chunkZ);
         return regions.with(dim.id(), rx, rz, paths.entitiesDir(dim).resolve(RegionConstants.fileName(rx, rz)), action);

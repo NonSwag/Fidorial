@@ -9,7 +9,8 @@ import fr.fidorial.entity.player.profile.PlayerProfile;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-public record ClientboundPlayerInfoUpdatePacket(PlayerProfile profile, int gameMode, int ping, @Nullable SignedChatSession chatSession)
+public record ClientboundPlayerInfoUpdatePacket(PlayerProfile profile, int gameMode, int ping,
+                                                @Nullable SignedChatSession chatSession)
         implements ClientboundPacket<ClientboundPlayerInfoUpdatePacket> {
 
     private static final int ADD_PLAYER = 0x01;

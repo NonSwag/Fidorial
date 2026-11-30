@@ -12,7 +12,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 public final class BullMobs {
 
     /**
-     *  {@code /summon fidorialtest:bull}
+     * {@code /summon fidorialtest:bull}
      */
     public static final TypedKey<EntityType> BULL = TypedKey.withRegistry(RegistryKey.ENTITY_TYPE, "fidorialtest:bull");
 

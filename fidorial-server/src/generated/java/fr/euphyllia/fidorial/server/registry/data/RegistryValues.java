@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.data.BannerPattern;
@@ -18,6 +19,8 @@ import fr.fidorial.registry.data.CustomStat;
 import fr.fidorial.registry.data.DamageType;
 import fr.fidorial.registry.data.DebugSubscription;
 import fr.fidorial.registry.data.DecoratedPotPattern;
+import fr.fidorial.registry.data.DispenseBehavior;
+import fr.fidorial.registry.data.DispenseBehaviorType;
 import fr.fidorial.registry.data.Fluid;
 import fr.fidorial.registry.data.FrogVariant;
 import fr.fidorial.registry.data.GameEvent;
@@ -50,18 +53,20 @@ import fr.fidorial.registry.data.WolfSoundVariant;
 import fr.fidorial.registry.data.WolfVariant;
 import fr.fidorial.registry.data.WorldClock;
 import fr.fidorial.registry.data.ZombieNautilusVariant;
+import net.kyori.adventure.key.Key;
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
-import net.kyori.adventure.key.Key;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Values of the registries without a bound API type, each carrying only its key.
  *
  * <p>Generated from {@code SupportedRegistries}; do not edit.</p>
  */
+@MinecraftData
 public final class RegistryValues {
     private static final Map<Key, Function<Key, ?>> FACTORIES = factories();
 
@@ -99,6 +104,8 @@ public final class RegistryValues {
         factories.put(RegistryKey.DAMAGE_TYPE.key(), DamageTypeValue::new);
         factories.put(RegistryKey.DECORATED_POT_PATTERN.key(), DecoratedPotPatternValue::new);
         factories.put(RegistryKey.DEBUG_SUBSCRIPTION.key(), DebugSubscriptionValue::new);
+        factories.put(RegistryKey.DISPENSE_BEHAVIOR.key(), DispenseBehaviorValue::new);
+        factories.put(RegistryKey.DISPENSE_BEHAVIOR_TYPE.key(), DispenseBehaviorTypeValue::new);
         factories.put(RegistryKey.FROG_VARIANT.key(), FrogVariantValue::new);
         factories.put(RegistryKey.FLUID.key(), FluidValue::new);
         factories.put(RegistryKey.GAME_EVENT.key(), GameEventValue::new);
@@ -283,6 +290,24 @@ public final class RegistryValues {
      */
     public record DebugSubscriptionValue(Key key) implements DebugSubscription {
         public DebugSubscriptionValue {
+            Objects.requireNonNull(key, "key");
+        }
+    }
+
+    /**
+     * A {@code minecraft:dispense_behavior} entry.
+     */
+    public record DispenseBehaviorValue(Key key) implements DispenseBehavior {
+        public DispenseBehaviorValue {
+            Objects.requireNonNull(key, "key");
+        }
+    }
+
+    /**
+     * A {@code minecraft:dispense_behavior_type} entry.
+     */
+    public record DispenseBehaviorTypeValue(Key key) implements DispenseBehaviorType {
+        public DispenseBehaviorTypeValue {
             Objects.requireNonNull(key, "key");
         }
     }

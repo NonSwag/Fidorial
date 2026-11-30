@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.data.DamageType;
@@ -8,6 +9,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Keys of the vanilla tags of the {@code minecraft:damage_type} registry.
  */
+@MinecraftData
 public final class DamageTypeTagKeys {
     /**
      * Tag {@code #minecraft:always_hurts_ender_dragons}.
@@ -88,6 +90,11 @@ public final class DamageTypeTagKeys {
      * Tag {@code #minecraft:can_break_armor_stand}.
      */
     public static final TagKey<DamageType> CAN_BREAK_ARMOR_STAND = create("can_break_armor_stand");
+
+    /**
+     * Tag {@code #minecraft:cannot_hurt_perching_ender_dragon}.
+     */
+    public static final TagKey<DamageType> CANNOT_HURT_PERCHING_ENDER_DRAGON = create("cannot_hurt_perching_ender_dragon");
 
     /**
      * Tag {@code #minecraft:damages_helmet}.

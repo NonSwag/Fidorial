@@ -1,12 +1,14 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.ItemKeys;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.util.List;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Per-item stack size, durability, repair materials and equipment slot.
@@ -19,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  * {@code ItemStack#maxStackSize()} rather than this class when you have
  * a stack in hand.</p>
  */
+@MinecraftData
 public final class ItemProperties {
     private static final Object2IntOpenHashMap<TypedKey<Item>> STACK_SIZE = new Object2IntOpenHashMap<>(1686);
 
@@ -80,7 +83,7 @@ public final class ItemProperties {
     }
 
     private static void register(final TypedKey<Item> item, final int stackSize,
-            final int maxDamage, final List<TypedKey<Item>> repairMaterials) {
+                                 final int maxDamage, final List<TypedKey<Item>> repairMaterials) {
         STACK_SIZE.put(item, stackSize);
         if (maxDamage > 0) {
             MAX_DAMAGE.put(item, maxDamage);

@@ -6,6 +6,7 @@ import com.google.gson.JsonSyntaxException;
 import fr.euphyllia.fidorial.bootstrap.Artifact;
 import fr.euphyllia.fidorial.bootstrap.BootstrapException;
 import fr.euphyllia.fidorial.server.events.SimpleEventBus;
+import fr.euphyllia.fidorial.server.network.messaging.PluginChannelRegistry;
 import fr.euphyllia.fidorial.server.registry.RegistryModule;
 import fr.fidorial.Server;
 import fr.fidorial.permission.PermissionDefinition;
@@ -52,6 +53,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
     private final Server server;
     private final SimpleEventBus events;
     private final ServiceRegistry services;
+    private final PluginChannelRegistry messaging;
     private final Path pluginsFolder;
 
     private final Map<String, Loaded> plugins = new LinkedHashMap<>();
@@ -66,11 +68,13 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
             final SimpleEventBus events,
             final ServiceRegistry services,
             final RegistryModule registries,
+            final PluginChannelRegistry messaging,
             final Path pluginsFolder
     ) {
         this.server = server;
         this.events = events;
         this.services = services;
+        this.messaging = messaging;
         this.registries = registries;
         this.permissions = registries.permissions();
         this.pluginsFolder = pluginsFolder;
@@ -135,6 +139,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
                 loaded.enabled = false;
                 events.unsubscribeAll(loaded.plugin);
                 services.unregisterAll(loaded.plugin);
+                messaging.unregisterAll(loaded.plugin);
                 registries.unregisterAll(loaded.plugin);
                 removePluginPermissions(loaded.meta.id());
             }
@@ -292,6 +297,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         SimplePluginContext context = null;
         Plugin plugin = null;
         try {
+            linkDependencies(candidate);
             final Class<?> mainClass = Class.forName(meta.main(), true, candidate.classLoader);
             if (!Plugin.class.isAssignableFrom(mainClass)) {
                 LOGGER.error("{} ignored: {} does not implement Plugin", meta.id(), meta.main());
@@ -302,7 +308,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
             }
             plugin = (Plugin) mainClass.getDeclaredConstructor().newInstance();
             context = new SimplePluginContext(
-                    meta, server, events, services,
+                    meta, server, events, services, messaging.scopedTo(plugin),
                     pluginsFolder.resolve(meta.id()), candidate.jarPath());
             registerDescriptorPermissions(meta);
 
@@ -328,6 +334,25 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         closeQuietly(candidate.classLoader);
     }
 
+    /**
+     * Gives a plugin access to the classes of the plugins it depends on. They are instantiated before
+     * it, since {@link #sortByDependencies(List)} orders every plugin after its dependencies.
+     */
+    private void linkDependencies(final Candidate candidate) {
+        if (!(candidate.classLoader instanceof final PluginClassLoader loader)) {
+            return;
+        }
+        for (final String dependency : candidate.meta.depends()) {
+            final Loaded loaded = plugins.get(dependency);
+            if (loaded == null) {
+                LOGGER.warn("{} depends on '{}', which failed to load: its classes will not be visible",
+                        candidate.meta.id(), dependency);
+            } else if (loaded.classLoader instanceof final PluginClassLoader dependencyLoader) {
+                loader.addDependency(dependencyLoader);
+            }
+        }
+    }
+
     private void teardown(final Plugin plugin, final String pluginId, final @Nullable SimplePluginContext context) {
         try {
             plugin.onDisable();
@@ -336,6 +361,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         }
         events.unsubscribeAll(plugin);
         services.unregisterAll(plugin);
+        messaging.unregisterAll(plugin);
         registries.unregisterAll(plugin);
         removePluginPermissions(pluginId);
         if (context != null) {

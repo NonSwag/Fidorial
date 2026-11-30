@@ -30,7 +30,6 @@ public final class PrismarineEntityReportParser {
      *
      * @param entitiesJson path to Prismarine's {@code entities.json}
      * @return entity definitions keyed by plain entity name, in report order
-     *
      * @throws IOException if the file cannot be read or isn't the expected array shape
      */
     public Map<String, PrismarineEntityDefinition> parse(final Path entitiesJson) throws IOException {

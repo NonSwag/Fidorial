@@ -103,12 +103,28 @@ public final class EntitySelectorParser {
         final int start = reader.getCursor();
         final char type = reader.read();
         switch (type) {
-            case 'p' -> { maxResults = 1; sort = EntitySelector.SortType.NEAREST; }
+            case 'p' -> {
+                maxResults = 1;
+                sort = EntitySelector.SortType.NEAREST;
+            }
             case 'a' -> maxResults = Integer.MAX_VALUE;
-            case 'r' -> { maxResults = 1; sort = EntitySelector.SortType.RANDOM; }
-            case 's' -> { maxResults = 1; selfSelector = true; }
-            case 'e' -> { maxResults = Integer.MAX_VALUE; includesEntities = true; }
-            case 'n' -> { maxResults = 1; includesEntities = true; sort = EntitySelector.SortType.NEAREST; }
+            case 'r' -> {
+                maxResults = 1;
+                sort = EntitySelector.SortType.RANDOM;
+            }
+            case 's' -> {
+                maxResults = 1;
+                selfSelector = true;
+            }
+            case 'e' -> {
+                maxResults = Integer.MAX_VALUE;
+                includesEntities = true;
+            }
+            case 'n' -> {
+                maxResults = 1;
+                includesEntities = true;
+                sort = EntitySelector.SortType.NEAREST;
+            }
             default -> {
                 reader.setCursor(start);
                 throw ERROR_UNKNOWN_SELECTOR_TYPE.createWithContext(reader, "@" + type);
@@ -227,32 +243,93 @@ public final class EntitySelectorParser {
         this.suggestions = suggestions;
     }
 
-    public RangeBounds.@Nullable Doubles getDistance() { return distance; }
-    public void setDistance(final RangeBounds.Doubles distance) { this.distance = distance; }
+    public RangeBounds.@Nullable Doubles getDistance() {
+        return distance;
+    }
 
-    public @Nullable Double getX() { return x; }
-    public @Nullable Double getY() { return y; }
-    public @Nullable Double getZ() { return z; }
-    public void setX(final double x) { this.x = x; }
-    public void setY(final double y) { this.y = y; }
-    public void setZ(final double z) { this.z = z; }
+    public void setDistance(final RangeBounds.Doubles distance) {
+        this.distance = distance;
+    }
 
-    public @Nullable Double getDeltaX() { return deltaX; }
-    public @Nullable Double getDeltaY() { return deltaY; }
-    public @Nullable Double getDeltaZ() { return deltaZ; }
-    public void setDeltaX(final double deltaX) { this.deltaX = deltaX; }
-    public void setDeltaY(final double deltaY) { this.deltaY = deltaY; }
-    public void setDeltaZ(final double deltaZ) { this.deltaZ = deltaZ; }
+    public @Nullable Double getX() {
+        return x;
+    }
 
-    public void setMaxResults(final int maxResults) { this.maxResults = maxResults; }
-    public void setIncludesEntities(final boolean includesEntities) { this.includesEntities = includesEntities; }
-    public void setOrder(final EntitySelector.SortType sort) { this.sort = sort; }
+    public @Nullable Double getY() {
+        return y;
+    }
 
-    public SelectorSetState nameOption() { return nameOption; }
-    public SingleUseOption limitedOption() { return limitedOption; }
-    public SingleUseOption sortedOption() { return sortedOption; }
-    public SelectorSetState gamemodeOption() { return gamemodeOption; }
-    public SelectorSetState typeOption() { return typeOption; }
+    public @Nullable Double getZ() {
+        return z;
+    }
+
+    public void setX(final double x) {
+        this.x = x;
+    }
+
+    public void setY(final double y) {
+        this.y = y;
+    }
+
+    public void setZ(final double z) {
+        this.z = z;
+    }
+
+    public @Nullable Double getDeltaX() {
+        return deltaX;
+    }
+
+    public @Nullable Double getDeltaY() {
+        return deltaY;
+    }
+
+    public @Nullable Double getDeltaZ() {
+        return deltaZ;
+    }
+
+    public void setDeltaX(final double deltaX) {
+        this.deltaX = deltaX;
+    }
+
+    public void setDeltaY(final double deltaY) {
+        this.deltaY = deltaY;
+    }
+
+    public void setDeltaZ(final double deltaZ) {
+        this.deltaZ = deltaZ;
+    }
+
+    public void setMaxResults(final int maxResults) {
+        this.maxResults = maxResults;
+    }
+
+    public void setIncludesEntities(final boolean includesEntities) {
+        this.includesEntities = includesEntities;
+    }
+
+    public void setOrder(final EntitySelector.SortType sort) {
+        this.sort = sort;
+    }
+
+    public SelectorSetState nameOption() {
+        return nameOption;
+    }
+
+    public SingleUseOption limitedOption() {
+        return limitedOption;
+    }
+
+    public SingleUseOption sortedOption() {
+        return sortedOption;
+    }
+
+    public SelectorSetState gamemodeOption() {
+        return gamemodeOption;
+    }
+
+    public SelectorSetState typeOption() {
+        return typeOption;
+    }
 
     public CompletableFuture<Suggestions> fillSuggestions(final SuggestionsBuilder builder, final Consumer<SuggestionsBuilder> names) {
         return suggestions.suggest(builder.createOffset(reader.getCursor()), names);

@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MapDecorationType;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:map_decoration_type} registry.
  */
+@MinecraftData
 public final class MapDecorationTypeKeys {
     /**
      * Key for {@code minecraft:abandoned_camp}.
@@ -212,46 +215,46 @@ public final class MapDecorationTypeKeys {
     public static final TypedKey<MapDecorationType> VILLAGE_TAIGA = create("village_taiga");
 
     private static final List<TypedKey<MapDecorationType>> VALUES = List.of(
-        ABANDONED_CAMP,
-        ANCIENT_CITY,
-        BANNER_BLACK,
-        BANNER_BLUE,
-        BANNER_BROWN,
-        BANNER_CYAN,
-        BANNER_GRAY,
-        BANNER_GREEN,
-        BANNER_LIGHT_BLUE,
-        BANNER_LIGHT_GRAY,
-        BANNER_LIME,
-        BANNER_MAGENTA,
-        BANNER_ORANGE,
-        BANNER_PINK,
-        BANNER_PURPLE,
-        BANNER_RED,
-        BANNER_WHITE,
-        BANNER_YELLOW,
-        BLUE_MARKER,
-        DESERT_PYRAMID,
-        FRAME,
-        JUNGLE_TEMPLE,
-        MANSION,
-        MINESHAFT,
-        MONUMENT,
-        OCEAN_RUIN_WARM,
-        PLAYER,
-        PLAYER_OFF_LIMITS,
-        PLAYER_OFF_MAP,
-        RED_MARKER,
-        RED_X,
-        SWAMP_HUT,
-        TARGET_POINT,
-        TARGET_X,
-        TRIAL_CHAMBERS,
-        VILLAGE_DESERT,
-        VILLAGE_PLAINS,
-        VILLAGE_SAVANNA,
-        VILLAGE_SNOWY,
-        VILLAGE_TAIGA
+            ABANDONED_CAMP,
+            ANCIENT_CITY,
+            BANNER_BLACK,
+            BANNER_BLUE,
+            BANNER_BROWN,
+            BANNER_CYAN,
+            BANNER_GRAY,
+            BANNER_GREEN,
+            BANNER_LIGHT_BLUE,
+            BANNER_LIGHT_GRAY,
+            BANNER_LIME,
+            BANNER_MAGENTA,
+            BANNER_ORANGE,
+            BANNER_PINK,
+            BANNER_PURPLE,
+            BANNER_RED,
+            BANNER_WHITE,
+            BANNER_YELLOW,
+            BLUE_MARKER,
+            DESERT_PYRAMID,
+            FRAME,
+            JUNGLE_TEMPLE,
+            MANSION,
+            MINESHAFT,
+            MONUMENT,
+            OCEAN_RUIN_WARM,
+            PLAYER,
+            PLAYER_OFF_LIMITS,
+            PLAYER_OFF_MAP,
+            RED_MARKER,
+            RED_X,
+            SWAMP_HUT,
+            TARGET_POINT,
+            TARGET_X,
+            TRIAL_CHAMBERS,
+            VILLAGE_DESERT,
+            VILLAGE_PLAINS,
+            VILLAGE_SAVANNA,
+            VILLAGE_SNOWY,
+            VILLAGE_TAIGA
     );
 
     private MapDecorationTypeKeys() {

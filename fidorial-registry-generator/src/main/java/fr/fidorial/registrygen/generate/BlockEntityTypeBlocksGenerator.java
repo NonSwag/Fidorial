@@ -61,7 +61,6 @@ public final class BlockEntityTypeBlocksGenerator {
      * @param blockTypeKeysPackage       package holding the generated {@code BlockTypeKeys} class
      * @param blockEntityTypeKeysPackage package holding the generated {@code BlockEntityTypeKeys} class
      * @param outputDirectory            generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> blocks,
@@ -90,6 +89,7 @@ public final class BlockEntityTypeBlocksGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addMethod(MethodSpec.methodBuilder("blockEntityType")
                         .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
                         .returns(BLOCK_ENTITY_TYPE_KEY.annotated(AnnotationSpec.builder(NULLABLE).build()))
@@ -122,11 +122,11 @@ public final class BlockEntityTypeBlocksGenerator {
     }
 
     private static int addRegistrationMethods(final TypeSpec.Builder type,
-                                               final List<RegistryEntryDefinition> blocks,
-                                               final List<RegistryEntryDefinition> blockEntityTypes,
-                                               final List<PrismarineBlockEntityDefinition> prismarineBlockEntities,
-                                               final ClassName blockTypeKeys,
-                                               final ClassName blockEntityTypeKeys) {
+                                              final List<RegistryEntryDefinition> blocks,
+                                              final List<RegistryEntryDefinition> blockEntityTypes,
+                                              final List<PrismarineBlockEntityDefinition> prismarineBlockEntities,
+                                              final ClassName blockTypeKeys,
+                                              final ClassName blockEntityTypeKeys) {
 
         final Set<String> knownBlocks = paths(blocks);
         final Set<String> knownBlockEntityTypes = paths(blockEntityTypes);

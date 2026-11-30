@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MenuType;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:menu} registry.
  */
+@MinecraftData
 public final class MenuTypeKeys {
     /**
      * Key for {@code minecraft:anvil}.
@@ -142,32 +145,32 @@ public final class MenuTypeKeys {
     public static final TypedKey<MenuType> STONECUTTER = create("stonecutter");
 
     private static final List<TypedKey<MenuType>> VALUES = List.of(
-        ANVIL,
-        BEACON,
-        BLAST_FURNACE,
-        BREWING_STAND,
-        CARTOGRAPHY_TABLE,
-        CRAFTER_3X3,
-        CRAFTING,
-        ENCHANTMENT,
-        FURNACE,
-        GENERIC_3X3,
-        GENERIC_9X1,
-        GENERIC_9X2,
-        GENERIC_9X3,
-        GENERIC_9X4,
-        GENERIC_9X5,
-        GENERIC_9X6,
-        GRINDSTONE,
-        HOPPER,
-        JUKEBOX,
-        LECTERN,
-        LOOM,
-        MERCHANT,
-        SHULKER_BOX,
-        SMITHING,
-        SMOKER,
-        STONECUTTER
+            ANVIL,
+            BEACON,
+            BLAST_FURNACE,
+            BREWING_STAND,
+            CARTOGRAPHY_TABLE,
+            CRAFTER_3X3,
+            CRAFTING,
+            ENCHANTMENT,
+            FURNACE,
+            GENERIC_3X3,
+            GENERIC_9X1,
+            GENERIC_9X2,
+            GENERIC_9X3,
+            GENERIC_9X4,
+            GENERIC_9X5,
+            GENERIC_9X6,
+            GRINDSTONE,
+            HOPPER,
+            JUKEBOX,
+            LECTERN,
+            LOOM,
+            MERCHANT,
+            SHULKER_BOX,
+            SMITHING,
+            SMOKER,
+            STONECUTTER
     );
 
     private MenuTypeKeys() {

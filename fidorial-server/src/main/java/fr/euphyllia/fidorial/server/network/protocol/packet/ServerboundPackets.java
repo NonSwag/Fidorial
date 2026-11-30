@@ -8,7 +8,9 @@ import fr.euphyllia.fidorial.server.network.protocol.catalog.LoginServerboundPac
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayServerboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.StatusServerboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundClientInformationPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCookieResponsePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomClickActionPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomPayloadPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundResourcePackPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundAcceptCodeOfConductPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundFinishConfigurationPacket;
@@ -80,7 +82,8 @@ public class ServerboundPackets {
                 .register(LoginServerboundPackets.KEY, ServerboundKeyPacket.DECODER)
                 .register(LoginServerboundPackets.CUSTOM_QUERY_ANSWER, ServerboundCustomQueryAnswerPacket.DECODER)
                 .register(LoginServerboundPackets.LOGIN_ACKNOWLEDGED, ServerboundLoginAcknowledgedPacket.DECODER)
-                .register(LoginServerboundPackets.OPTIONS_APPLIED, ServerboundOptionsAppliedPacket.DECODER);
+                .register(LoginServerboundPackets.OPTIONS_APPLIED, ServerboundOptionsAppliedPacket.DECODER)
+                .register(LoginServerboundPackets.COOKIE_RESPONSE, ServerboundCookieResponsePacket.DECODER);
 
         on(ConnectionState.CONFIGURATION)
                 .register(ConfigurationServerboundPackets.SELECT_KNOWN_PACKS, ServerboundSelectKnownPacksPacket.DECODER)
@@ -88,7 +91,9 @@ public class ServerboundPackets {
                 .register(ConfigurationServerboundPackets.CUSTOM_CLICK_ACTION, ServerboundCustomClickActionPacket.DECODER)
                 .register(ConfigurationServerboundPackets.RESOURCE_PACK, ServerboundResourcePackPacket.DECODER)
                 .register(ConfigurationServerboundPackets.FINISH_CONFIGURATION, ServerboundFinishConfigurationPacket.DECODER)
-                .register(ConfigurationServerboundPackets.ACCEPT_CODE_OF_CONDUCT, ServerboundAcceptCodeOfConductPacket.DECODER);
+                .register(ConfigurationServerboundPackets.ACCEPT_CODE_OF_CONDUCT, ServerboundAcceptCodeOfConductPacket.DECODER)
+                .register(ConfigurationServerboundPackets.COOKIE_RESPONSE, ServerboundCookieResponsePacket.DECODER)
+                .register(ConfigurationServerboundPackets.CUSTOM_PAYLOAD, ServerboundCustomPayloadPacket.DECODER);
 
         on(ConnectionState.PLAY)
                 .register(PlayServerboundPackets.PLAYER_LOADED, ServerboundPlayerLoadedPacket.DECODER)
@@ -124,7 +129,9 @@ public class ServerboundPackets {
                 .register(PlayServerboundPackets.PLAYER_ABILITIES, ServerboundPlayerAbilitiesPacket.DECODER)
                 .register(PlayServerboundPackets.SET_GAME_RULE, ServerboundSetGameRulePacket.DECODER)
                 .register(PlayServerboundPackets.CONFIGURATION_ACKNOWLEDGED, ServerboundAcknowledgeConfigurationPacket.DECODER)
-                .register(PlayServerboundPackets.DEBUG_SUBSCRIPTION_REQUEST, ServerboundDebugSubscriptionRequestPacket.DECODER);
+                .register(PlayServerboundPackets.DEBUG_SUBSCRIPTION_REQUEST, ServerboundDebugSubscriptionRequestPacket.DECODER)
+                .register(PlayServerboundPackets.COOKIE_RESPONSE, ServerboundCookieResponsePacket.DECODER)
+                .register(PlayServerboundPackets.CUSTOM_PAYLOAD, ServerboundCustomPayloadPacket.DECODER);
     }
 
     private ServerboundPackets() {
@@ -144,7 +151,8 @@ public class ServerboundPackets {
         return read;
     }
 
-    private record StateReaders(Map<Key, NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket>> readers) {
+    private record StateReaders(
+            Map<Key, NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket>> readers) {
 
         StateReaders register(final Key name, final NetworkDecoder<? super CodecAwarePacketBuffer, ? extends ServerboundPacket> decoder) {
             readers.put(name, decoder);

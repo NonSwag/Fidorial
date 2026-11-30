@@ -5,7 +5,9 @@ import com.mojang.serialization.DataResult;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.configuration.ConfigurationCodecs;
 import fr.euphyllia.fidorial.server.configuration.migration.ConfigurationSchemas;
+import fr.euphyllia.fidorial.server.inventory.HiddenRows;
 import fr.euphyllia.fidorial.server.moderation.CodeOfConductManager;
+import fr.fidorial.inventory.EnderChestInventory;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
@@ -34,7 +36,8 @@ public record ServerConfiguration(
         Threading threading,
         @Nullable ResourcePackRequest resourcePack,
         CodeOfConduct codeOfConduct,
-        Spark spark
+        Spark spark,
+        EnderChest enderChest
 ) {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServerConfiguration.class);
@@ -49,13 +52,15 @@ public record ServerConfiguration(
             int port,
             boolean onlineMode,
             boolean encryptOfflineModeConnections,
+            int keyRotationPeriodSeconds,
             int compressionThreshold,
             boolean useIoUring,
             boolean enforceSecureChat,
+            boolean acceptsTransfers,
             ProxyForwarding proxy
     ) {
         static final Network DEFAULTS = new Network(
-                25565, true, false, 256, false, true, new ProxyForwarding.None());
+                25565, true, false, 60, 256, false, true, false, new ProxyForwarding.None());
 
         static final Codec<Network> CODEC = configRecord(Network.class, DEFAULTS)
                 .field("port", Network::port, commented(Codec.intRange(1, 65535),
@@ -64,12 +69,18 @@ public record ServerConfiguration(
                         "Whether to authenticate players with Mojang"))
                 .field("encrypt-offline-mode-connections", Network::encryptOfflineModeConnections, commented(Codec.BOOL,
                         "Whether offline mode connections should be encrypted"))
+                .field("key-rotation-period-seconds", Network::keyRotationPeriodSeconds, commented(CommonCodecs.NON_NEGATIVE_INT,
+                        "The minimum time in seconds before the key used to establish new encrypted connections is "
+                                + "recreated. Set to 0 to use a different key for every connection"))
                 .field("compression-threshold", Network::compressionThreshold, commented(Codec.INT,
                         "The minimum size in bytes for a packet to be compressed. Set to -1 to disable"))
                 .field("use-io-uring", Network::useIoUring, commented(Codec.BOOL,
                         "Whether the server should attempt to use IO_Uring for network transport when it's available"))
                 .field("enforce-secure-chat", Network::enforceSecureChat, commented(Codec.BOOL,
                         "Whether secure chat is enforced on this server"))
+                .field("accepts-transfers", Network::acceptsTransfers, commented(Codec.BOOL, """
+                        Whether players sent here by another server with /transfer (or a transfer packet) may join.
+                        When false, they are disconnected with 'transfers disabled'"""))
                 .field("proxy", Network::proxy, commented(ProxyForwarding.CODEC,
                         "Configuration for Velocity proxies"))
                 .build();
@@ -135,8 +146,8 @@ public record ServerConfiguration(
                 .build();
     }
 
-    public record General(int viewDistance, int sendDistance, int autoSaveSeconds, Path pluginsPath) {
-        static final General DEFAULTS = new General(10, 10, 5, Path.of("plugins"));
+    public record General(int viewDistance, int sendDistance, int autoSaveSeconds, int generationCacheSeconds, Path pluginsPath) {
+        static final General DEFAULTS = new General(10, 10, 5, 60, Path.of("plugins"));
 
         static final Codec<General> CODEC = configRecord(General.class, DEFAULTS)
                 .field("view-distance", General::viewDistance, commented(CommonCodecs.POSITIVE_INT,
@@ -145,6 +156,11 @@ public record ServerConfiguration(
                         "The actual streaming radius. Must not exceed view-distance"))
                 .field("auto-save-seconds", General::autoSaveSeconds, commented(CommonCodecs.POSITIVE_INT,
                         "How often should auto-save happen. Declared in seconds"))
+                .field("generation-cache-seconds", General::generationCacheSeconds, commented(CommonCodecs.POSITIVE_INT, """
+                        How long world generation keeps what it prepared for chunks no player is near:
+                        their terrain, and the chunks whose decorations still wait for a neighbour.
+                        Checked at each auto-save. Lower uses less memory; a player coming back after
+                        that time has these chunks prepared again. Declared in seconds"""))
                 .field("plugins-path", General::pluginsPath, commented(ConfigurationCodecs.PATH,
                         "The path to the directory containing plugins"))
                 .validate(general -> general.sendDistance() <= general.viewDistance(),
@@ -215,6 +231,22 @@ public record ServerConfiguration(
                 .build();
     }
 
+    public record EnderChest(int defaultRows, HiddenRows hiddenRows) {
+        static final EnderChest DEFAULTS = new EnderChest(EnderChestInventory.DEFAULT_ROWS, HiddenRows.CLEAR);
+
+        static final Codec<EnderChest> CODEC = configRecord(EnderChest.class, DEFAULTS)
+                .field("default-rows", EnderChest::defaultRows, commented(Codec.intRange(1, EnderChestInventory.MAX_ROWS), """
+                        The rows of the ender chest of the players granted none of the permissions
+                        fidorial.enderchest.rows.<one|two|three|four|five|six>, from 1 to 6
+                        A player granted some of them sees the most rows they give, even fewer than this"""))
+                .field("hidden-rows", EnderChest::hiddenRows, commented(ConfigurationCodecs.HIDDEN_ROWS,
+                        "What becomes of the items of the rows a player no longer sees, once their ender chest shrinks.\n"
+                                + "Available options are: " + HiddenRows.names() + ".\n"
+                                + "clear empties those rows when the player opens their ender chest: the items are lost, and logged.\n"
+                                + "keep keeps the items out of reach, until the player is granted those rows again"))
+                .build();
+    }
+
     private record ResourcePackSection(Optional<URI> url, String hash, Optional<UUID> id, boolean required, Component prompt) {
 
         private static final ResourcePackSection DISABLED = new ResourcePackSection(
@@ -263,7 +295,7 @@ public record ServerConfiguration(
 
     public static final ServerConfiguration DEFAULTS = new ServerConfiguration(
             Network.DEFAULTS, Status.DEFAULTS, General.DEFAULTS, WorldSettings.DEFAULTS, Threading.DEFAULTS,
-            null, CodeOfConduct.DEFAULTS, Spark.DEFAULTS);
+            null, CodeOfConduct.DEFAULTS, Spark.DEFAULTS, EnderChest.DEFAULTS);
 
     public static final Codec<ServerConfiguration> CODEC = configRecord(ServerConfiguration.class, DEFAULTS)
             .field("network", ServerConfiguration::network, commented(Network.CODEC,
@@ -284,6 +316,8 @@ public record ServerConfiguration(
                     Example files are written to 'path' on first startup"""))
             .field("spark", ServerConfiguration::spark, commented(Spark.CODEC,
                     "The built-in spark profiler"))
+            .field("ender-chest", ServerConfiguration::enderChest, commented(EnderChest.CODEC,
+                    "The size of the ender chests of players, chosen by permission"))
             .build();
 
     public static ServerConfiguration load() throws IOException {

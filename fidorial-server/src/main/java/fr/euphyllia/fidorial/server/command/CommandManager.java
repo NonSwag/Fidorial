@@ -32,6 +32,7 @@ import fr.euphyllia.fidorial.server.command.defaults.PardonIpCommand;
 import fr.euphyllia.fidorial.server.command.defaults.PlaceCommand;
 import fr.euphyllia.fidorial.server.command.defaults.PostEffectCommand;
 import fr.euphyllia.fidorial.server.command.defaults.RespawnCommand;
+import fr.euphyllia.fidorial.server.command.defaults.SeedCommand;
 import fr.euphyllia.fidorial.server.command.defaults.SpawnPointCommand;
 import fr.euphyllia.fidorial.server.command.defaults.StopCommand;
 import fr.euphyllia.fidorial.server.command.defaults.SummonCommand;
@@ -39,13 +40,16 @@ import fr.euphyllia.fidorial.server.command.defaults.TeleportCommand;
 import fr.euphyllia.fidorial.server.command.defaults.TickCommand;
 import fr.euphyllia.fidorial.server.command.defaults.TimeCommand;
 import fr.euphyllia.fidorial.server.command.defaults.TpsCommand;
+import fr.euphyllia.fidorial.server.command.defaults.TransferCommand;
 import fr.euphyllia.fidorial.server.command.defaults.WeatherCommand;
 import fr.euphyllia.fidorial.server.command.defaults.WhitelistCommand;
 import fr.euphyllia.fidorial.server.command.fidorial.PluginsCommand;
+import fr.euphyllia.fidorial.server.command.fidorial.TpsBarCommand;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundCommandsPacket;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSource;
+import fr.fidorial.command.ConsoleCommandSender;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -117,14 +121,17 @@ public final class CommandManager implements CommandRegistry {
         registerInternal(ForceLoadCommand.create());
         registerInternal(PlaceCommand.create());
         registerInternal(LocateCommand.create());
+        registerInternal(SeedCommand.create());
         registerInternal(DatapackCommand.create());
         registerInternal(GameRuleCommand.create());
         registerInternal(PostEffectCommand.create());
         registerInternal(EffectCommand.create());
         registerInternal(EnchantCommand.create());
         registerInternal(TeleportCommand.create(), Set.of("tp"));
+        registerInternal(TransferCommand.create());
 
         registerInternal(PluginsCommand.create(),  Set.of("pl", "plugin"));
+        registerInternal(TpsBarCommand.create());
     }
 
     public void registerInternal(final LiteralCommandNode<CommandSource> command) {
@@ -381,7 +388,7 @@ public final class CommandManager implements CommandRegistry {
         }
 
         final CommandSyntaxException exception = getParseException(parse);
-        final boolean isConsole = source.sender() instanceof ConsoleSender;
+        final boolean isConsole = source.sender() instanceof ConsoleCommandSender;
 
         if (exception != null) {
             source.sendMessage(convert(exception.getRawMessage(), isConsole).color(NamedTextColor.RED));

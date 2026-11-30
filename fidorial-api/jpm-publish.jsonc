@@ -1,0 +1,13 @@
+// jpm-publish settings. fidorial-api is the only module with a jpm-publish.jsonc, so the only one published:
+// `jpm publish euphyllia`, with JPM_PUBLISH_EUPHYLLIA_USERNAME/_PASSWORD
+{
+  "repositories": {
+    "euphyllia": {
+      "url": "https://repo.euphyllia.moe/repository/maven-releases/",
+      "snapshots": "https://repo.euphyllia.moe/repository/maven-snapshots/"
+    }
+  },
+  "developers": [{"name": "Euphyllia Bierque"}],
+  "scm": "https://github.com/Euphillya/Fidorial",
+  "javadoc": true
+}

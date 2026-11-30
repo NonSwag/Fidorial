@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.TestEnvironment;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:test_environment} registry.
  */
+@MinecraftData
 public final class TestEnvironmentKeys {
     /**
      * Key for {@code minecraft:default}.
@@ -17,7 +20,7 @@ public final class TestEnvironmentKeys {
     public static final TypedKey<TestEnvironment> DEFAULT = create("default");
 
     private static final List<TypedKey<TestEnvironment>> VALUES = List.of(
-        DEFAULT
+            DEFAULT
     );
 
     private TestEnvironmentKeys() {

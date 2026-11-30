@@ -1,15 +1,18 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.WolfVariant;
+import net.kyori.adventure.key.KeyPattern;
+
 import java.util.List;
 import java.util.stream.Stream;
-import net.kyori.adventure.key.KeyPattern;
 
 /**
  * Typed keys for entries in the {@code minecraft:wolf_variant} registry.
  */
+@MinecraftData
 public final class WolfVariantKeys {
     /**
      * Key for {@code minecraft:ashen}.
@@ -57,15 +60,15 @@ public final class WolfVariantKeys {
     public static final TypedKey<WolfVariant> WOODS = create("woods");
 
     private static final List<TypedKey<WolfVariant>> VALUES = List.of(
-        ASHEN,
-        BLACK,
-        CHESTNUT,
-        PALE,
-        RUSTY,
-        SNOWY,
-        SPOTTED,
-        STRIPED,
-        WOODS
+            ASHEN,
+            BLACK,
+            CHESTNUT,
+            PALE,
+            RUSTY,
+            SNOWY,
+            SPOTTED,
+            STRIPED,
+            WOODS
     );
 
     private WolfVariantKeys() {

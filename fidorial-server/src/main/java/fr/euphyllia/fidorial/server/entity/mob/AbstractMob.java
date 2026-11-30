@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.entity.mob;
 
+import fr.euphyllia.fidorial.server.combat.ItemWear;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -15,10 +16,11 @@ import fr.fidorial.entity.mob.MobBehaviour;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.inventory.PlayerInventory;
-import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
-import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.Attribute;
+import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.world.ChunkPos;
@@ -31,11 +33,13 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public abstract class AbstractMob extends AbstractLivingEntity {
 
     private static final byte ENTITY_EVENT_DEATH = 3;
+    private static final byte ENTITY_EVENT_SPAWN_ANIMATION = 20;
 
     /**
      * For how long a mob remembers what hurt it.
@@ -82,6 +86,13 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         }
         dropExperience();
         dispatch(MobBehaviour::onDeath, "onDeath");
+    }
+
+    /**
+     * Shows the puff of smoke of a mob that appears or vanishes on the spot.
+     */
+    public final void spawnAnimation() {
+        sendToTrackers(new ClientboundEntityEventPacket(entityId(), ENTITY_EVENT_SPAWN_ANIMATION));
     }
 
     /**
@@ -191,6 +202,15 @@ public abstract class AbstractMob extends AbstractLivingEntity {
      */
     public final @Nullable AbstractLivingEntity lastHurtByMob() {
         return lastHurtByMob;
+    }
+
+    /**
+     * Forgets the living entity that last hurt this mob: a mob that stops being angry no longer
+     * fights back.
+     */
+    public final void forgetLastHurtByMob() {
+        this.lastHurtByMob = null;
+        this.hurtByMobTicks = 0;
     }
 
     /**
@@ -310,6 +330,21 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         return 0f;
     }
 
+    /**
+     * The base of {@code minecraft:attack_damage} is the {@linkplain #attackDamage() attack damage}
+     * of this kind of mob, and that of {@code minecraft:max_health} its maximum health.
+     */
+    @Override
+    protected double baseAttribute(final TypedKey<Attribute> attribute) {
+        if (attribute.equals(AttributeKeys.ATTACK_DAMAGE)) {
+            return attackDamage();
+        }
+        if (attribute.equals(AttributeKeys.MAX_HEALTH)) {
+            return maxHealth();
+        }
+        return super.baseAttribute(attribute);
+    }
+
     protected float soundVolume() {
         return 1.0f;
     }
@@ -321,12 +356,54 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         }
     }
 
+    /**
+     * Plays the cry of this mob as it dies, at the volume and pitch of its voice.
+     */
+    public final void playDeathSound() {
+        final Sound.Type sound = deathSound();
+        if (sound != null) {
+            playSound(sound, soundVolume(), voicePitch());
+        }
+    }
+
+    /**
+     * Tells this mob, then the behaviours plugins gave it, that a hit took some of its health.
+     *
+     * @param source what hit it
+     * @param amount the health it lost, past its armor and absorption
+     */
     public final void notifyHurt(final DamageSource source, final float amount) {
         onHurt(source, amount);
         dispatch(behaviour -> behaviour.onHurt(source, amount), "onHurt");
     }
 
     public void onHurt(final DamageSource source, final float amount) {
+    }
+
+    /**
+     * Takes a hit: {@code hurt} deals it the usual way and tells whether it hurt. A mob that dodges
+     * some hits, or does something whether a hit hurt it or not, overrides this.
+     *
+     * @param source    what hits this mob
+     * @param amount    the damage of the hit
+     * @param knockback how hard the hit pushes this mob
+     * @param hurt      deals the hit
+     * @return {@code true} if the hit hurt this mob
+     */
+    public boolean takeHit(final DamageSource source, final float amount, final double knockback, final BooleanSupplier hurt) {
+        return hurt.getAsBoolean();
+    }
+
+    /**
+     * Pushes this mob away from what hit it, its own way.
+     *
+     * @param source   what hit this mob
+     * @param damage   the damage of the hit
+     * @param strength how hard the hit pushes, as it would push any mob
+     * @return {@code false} to be pushed the usual way
+     */
+    public boolean knockBack(final DamageSource source, final float damage, final double strength) {
+        return false;
     }
 
     /**
@@ -393,25 +470,15 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         if (player.gameMode() == GameMode.CREATIVE) {
             return;
         }
-        final ItemStack held = player.inventory().get(slot);
-        player.inventory().set(slot, held.count() <= 1 ? ItemStack.EMPTY : held.withCount(held.count() - 1));
+        PlayerInventories.takeOne(player.inventory(), slot);
     }
 
     /**
-     * Wears the tool of a hand by one use; it is gone once it breaks. A creative player wears nothing.
+     * Wears the tool of a hand by one use, less with Unbreaking; it is gone once it breaks. A
+     * creative player wears nothing.
      */
     protected static void wearItem(final ServerPlayer player, final int slot) {
-        if (player.gameMode() == GameMode.CREATIVE) {
-            return;
-        }
-        // TODO: Unbreaking, and the sound and particles of a tool that breaks
-        final ItemStack tool = player.inventory().get(slot);
-        final int durability = ItemDefaults.maxDamage(tool.id(), tool);
-        if (durability <= 0) {
-            return;
-        }
-        final int damage = tool.getOrDefault(DataComponentTypes.DAMAGE, 0) + 1;
-        player.inventory().set(slot, damage >= durability ? ItemStack.EMPTY : tool.with(DataComponentTypes.DAMAGE, damage));
+        ItemWear.hurt(player, ItemWear.handOf(slot), 1);
     }
 
     /**

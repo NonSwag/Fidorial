@@ -8,7 +8,8 @@ import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Delete_Message
-public record ClientboundDeleteMessagePacket(int cacheId, byte @Nullable [] signature) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
+public record ClientboundDeleteMessagePacket(int cacheId,
+                                             byte @Nullable [] signature) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDeleteMessagePacket> CODEC = NetworkEncoder.member(ClientboundDeleteMessagePacket::encode);
 

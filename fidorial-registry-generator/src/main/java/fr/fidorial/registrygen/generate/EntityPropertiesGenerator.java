@@ -56,7 +56,6 @@ public final class EntityPropertiesGenerator {
      * @param prismarineEntities  Prismarine metadata keyed by plain entity name
      * @param registryDataPackage package the class is written into
      * @param outputDirectory     generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> entities,
@@ -74,6 +73,7 @@ public final class EntityPropertiesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-entity hitbox dimensions.\n\n")
                 .addJavadoc("<p>Joined from Mojang's entity registry report and PrismarineJS's\n")
                 .addJavadoc("{@code minecraft-data} entities report; do not edit.</p>\n\n")

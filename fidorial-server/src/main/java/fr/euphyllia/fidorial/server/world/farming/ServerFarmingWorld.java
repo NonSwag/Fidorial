@@ -2,6 +2,9 @@ package fr.euphyllia.fidorial.server.world.farming;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.combat.ItemWear;
+import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -9,9 +12,7 @@ import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
-import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
-import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.TagKey;
@@ -35,8 +36,6 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 
@@ -76,11 +75,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
     ServerFarmingWorld(final FidorialFarmingEngine engine, final ServerWorld world) {
         this.engine = engine;
         this.world = world;
-        this.air = Objects.requireNonNull(engine.blockStates().resolve(BlockState.withoutProperties(BlockTypeKeys.AIR)),
-                "minecraft:air is not registered");
-        this.water = Objects.requireNonNull(
-                engine.blockStates().resolve(BlockState.withProperties(BlockTypeKeys.WATER, Map.of("level", "0"))),
-                "minecraft:water is not registered");
+        this.air = BlockState.defaultOf(BlockTypeKeys.AIR).data();
+        this.water = BlockState.defaultOf(BlockTypeKeys.WATER).data();
     }
 
     @Override
@@ -110,7 +106,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
         if (column == null) {
             return null;
         }
-        return engine.blockStates().resolve(column.getBlock(position.blockX() & 15, y, position.blockZ() & 15));
+        return column.getBlock(position.blockX() & 15, y, position.blockZ() & 15).data();
     }
 
     @Override
@@ -335,12 +331,9 @@ public final class ServerFarmingWorld implements FarmingWorld {
     @Override
     public void scheduleTick(final BlockPosition position, final int delay) {
         final BlockData state = blockAt(position);
-        if (state == null) {
-            return;
+        if (state != null) {
+            world.ticks().scheduleBlockTick(position, state.key(), delay);
         }
-        final TypedKey<BlockType> block = state.key();
-        engine.regionizer().executeDelayed(world.key(), position.chunk(),
-                () -> engine.runTick(world, position, block), Math.max(1, delay));
     }
 
     @Override
@@ -433,7 +426,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
                 return true;
             }
             if (player.gameMode() != GameMode.CREATIVE) {
-                player.inventory().set(slot, held.count() <= 1 ? ItemStack.EMPTY : held.withCount(held.count() - 1));
+                PlayerInventories.takeOne(player.inventory(), slot);
             }
             behaviour.fertilize(this, position, state);
         } catch (final RuntimeException exception) {
@@ -470,22 +463,10 @@ public final class ServerFarmingWorld implements FarmingWorld {
         for (final ItemStack stack : tillage.drops(random())) {
             dropItem(position.relative(face), stack);
         }
-        if (player.gameMode() != GameMode.CREATIVE) {
-            player.inventory().set(slot, worn(held));
+        if (player instanceof final ServerPlayer wearer) {
+            ItemWear.hurt(wearer, ItemWear.handOf(slot), 1);
         }
         return true;
-    }
-
-    /**
-     * {@return a tool after one more use: one point closer to breaking, or gone once it broke}
-     */
-    private static ItemStack worn(final ItemStack tool) {
-        final int durability = ItemDefaults.maxDamage(tool.id(), tool);
-        if (durability <= 0) {
-            return tool; // a tool that never wears
-        }
-        final int damage = tool.getOrDefault(DataComponentTypes.DAMAGE, 0) + 1;
-        return damage >= durability ? ItemStack.EMPTY : tool.with(DataComponentTypes.DAMAGE, damage);
     }
 
     @Override

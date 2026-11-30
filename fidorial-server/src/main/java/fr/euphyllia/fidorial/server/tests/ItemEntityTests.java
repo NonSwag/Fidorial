@@ -36,7 +36,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unused")
 public final class ItemEntityTests {
 
-    /** Items rest on a stone floor whose top is at this height. */
+    /**
+     * Items rest on a stone floor whose top is at this height.
+     */
     private static final double FLOOR_TOP = 65.0;
     private static final int FLOOR_RADIUS = 4;
     /**
@@ -63,7 +65,7 @@ public final class ItemEntityTests {
     }
 
     private static void buildFloor(final World world, final int center) {
-        final int stone = server().registries().blockStates().networkId(BlockState.withoutProperties(BlockTypeKeys.STONE));
+        final int stone = server().registries().blockStates().networkId(BlockState.defaultOf(BlockTypeKeys.STONE));
         for (int x = center - FLOOR_RADIUS; x <= center + FLOOR_RADIUS; x++) {
             for (int z = center - FLOOR_RADIUS; z <= center + FLOOR_RADIUS; z++) {
                 world.setBlockStateId(Position.block(x, (int) FLOOR_TOP - 1, z), stone);

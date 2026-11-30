@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.entity.ai.goal;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractPathfinderMob;
+import fr.euphyllia.fidorial.server.events.mob.MobBlockChanges;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockDestructionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
@@ -17,10 +18,13 @@ import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.sound.SoundEvents;
 import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.block.BlockProperties;
+import fr.fidorial.world.block.data.Bisected;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 
 public final class BreakDoorGoal implements Goal {
 
@@ -41,14 +45,26 @@ public final class BreakDoorGoal implements Goal {
 
     private final AbstractPathfinderMob mob;
     private final int priority;
+    private final BooleanSupplier allowed;
 
     private @Nullable BlockPosition door;
     private int progress;
     private int sentStage = NO_DESTROY_STAGE;
 
-    public BreakDoorGoal(final AbstractPathfinderMob mob, final int priority) {
+    /**
+     * @param mob      the mob breaking doors
+     * @param priority the priority of the goal
+     * @param allowed  whether the settings of the world of the mob let it break doors, on top of the
+     *                 {@code mob_griefing} game rule
+     */
+    public BreakDoorGoal(final AbstractPathfinderMob mob, final int priority, final BooleanSupplier allowed) {
         this.mob = mob;
         this.priority = priority;
+        this.allowed = allowed;
+    }
+
+    private boolean mayBreakDoors(final ServerWorld world) {
+        return world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING) && allowed.getAsBoolean();
     }
 
     public static boolean isBreakableDoor(final BlockState state) {
@@ -60,11 +76,11 @@ public final class BreakDoorGoal implements Goal {
     }
 
     private static boolean isClosed(final BlockState state) {
-        return !"true".equals(state.properties().get("open"));
+        return !state.getOrDefault(BlockProperties.OPEN, false);
     }
 
     private static boolean isUpperHalf(final BlockState state) {
-        return "upper".equals(state.properties().get("half"));
+        return state.getOrDefault(BlockProperties.DOUBLE_BLOCK_HALF, Bisected.Half.LOWER) == Bisected.Half.UPPER;
     }
 
     @Override
@@ -77,8 +93,7 @@ public final class BreakDoorGoal implements Goal {
         if (mob.target() == null || !isHardDifficulty()) {
             return false;
         }
-        if (!(mob.world() instanceof final ServerWorld world)
-                || !world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING)) {
+        if (!(mob.world() instanceof final ServerWorld world) || !mayBreakDoors(world)) {
             return false;
         }
         final BlockPosition found = findDoor();
@@ -95,7 +110,7 @@ public final class BreakDoorGoal implements Goal {
         if (mob.target() == null || pos == null || !(mob.world() instanceof final ServerWorld world)) {
             return false;
         }
-        if (!world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING) || !isHardDifficulty()) {
+        if (!mayBreakDoors(world) || !isHardDifficulty()) {
             return false;
         }
         final BlockState state = BlockView.blockAt(world, pos.blockX(), pos.blockY(), pos.blockZ());
@@ -155,11 +170,16 @@ public final class BreakDoorGoal implements Goal {
         }
 
         clearDestroyStage();
+        if (!MobBlockChanges.allowed(mob, pos, state, BlockState.defaultOf(BlockTypeKeys.AIR))) {
+            // the door holds: the mob starts over
+            progress = 0;
+            return;
+        }
         final BlockData data = state.data();
 
         final BlockPosition other = isUpperHalf(state) ? pos.offset(0, -1, 0) : pos.offset(0, 1, 0);
-        server.worlds().blockEdits().set(world, pos, BlockState.withoutProperties(BlockTypeKeys.AIR), true);
-        server.worlds().blockEdits().set(world, other, BlockState.withoutProperties(BlockTypeKeys.AIR), true);
+        server.worlds().blockEdits().set(world, pos, BlockState.defaultOf(BlockTypeKeys.AIR), true);
+        server.worlds().blockEdits().set(world, other, BlockState.defaultOf(BlockTypeKeys.AIR), true);
 
         server.players().broadcastNear(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5,
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, pos,
@@ -170,7 +190,7 @@ public final class BreakDoorGoal implements Goal {
         progress = 0;
     }
 
-    private @Nullable BlockPosition  findDoor() {
+    private @Nullable BlockPosition findDoor() {
         if (!(mob.world() instanceof final ServerWorld world)) {
             return null;
         }
